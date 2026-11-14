@@ -22,6 +22,9 @@ Config.Products = {
 	GrowBoost = { id = 3722161320, name = "Grow Boost", price = 49, desc = "Every slime you own grows one stage now.", kind = "Grow" },
 	-- New items: create them in Creator Hub (Monetization > Developer Products), paste the IDs.
 	-- Until then (id = 0) they stay hidden from the shop.
+	-- Winter Fest items (holiday = "Winter"): only in the shop while it is on.
+	Snowfall = { id = 0, name = "❄️ Start Snowfall", price = 149, desc = "Start Snowfall for the whole server: winter slimes, 2x luck, gift drops!", kind = "Event", event = "Snowfall", holiday = "Winter" },
+	WinterPack = { id = 0, name = "🎁 Winter Pack", price = 199, desc = "The Rudy slime + 30 minutes of 5x LUCK. Always the same, no random.", kind = "Pack", reward = { slime = "Rudy", luckMinutes = 30 }, holiday = "Winter" },
 	StarterPack = { id = 0, name = "🎁 Starter Pack", price = 99, desc = "Epic Toxic slime + 30 min of 5x LUCK + cash. Always the same, no random.", kind = "Pack", reward = { slime = "Toxic", luckMinutes = 30, cashSeconds = 600, cashMin = 5000 }, once = true },
 	MegaCash = { id = 0, name = "Mega Cash", price = 999, desc = "12 hours of your income (min $500K).", kind = "Cash", seconds = 43200, min = 500000 },
 	SlimeRain = { id = 3722161453, name = "Server Slime Rain", price = 199, desc = "Start a Slime Rain for everyone. Rare slimes x5!", kind = "Rain" },
@@ -84,18 +87,31 @@ Config.Events = {
 	LuckyHour = { title = "🍀 LUCKY HOUR", desc = "3x luck on the belt and Dispenser!", luck = 3, tint = Color3.fromRGB(200, 255, 210) },
 	-- Weekly, on a fixed schedule on every server at once (see Config.Storm). Never rolled randomly.
 	SlimeStorm = { title = "⛈️ SLIME STORM", desc = "Storm-only slimes, 3x luck, 2x cash and ⚡ Charged strikes!", luck = 3, incomeMult = 2, tint = Color3.fromRGB(190, 170, 255), scheduled = true },
+	-- Holiday events only roll while their holiday is on (see Config.Holidays).
+	Snowfall = { title = "❄️ SNOWFALL", desc = "Winter slimes everywhere, 2x luck and ❄️ Frozen slimes (x4 cash)!", luck = 2, tint = Color3.fromRGB(205, 230, 255), holiday = "Winter" },
 }
 
 -- Holidays: special events on the calendar (UTC dates; `to` is the first day after it ends).
 -- While one is on, its slimes (Config.Slimes `holiday`) show up on the belt and Dispenser,
 -- the map gets dressed up, the music changes, and every `eventEvery`th server event is the
 -- holiday's own event. Add the next holiday here (Christmas, Easter...) the same way.
--- None right now. Halloween 2026 is over: its slimes and traits stay in the lists below so
--- players keep the ones they own, but they no longer spawn.
+-- Halloween 2026 is over: its slimes and traits stay in the lists below so players keep
+-- the ones they own, but they no longer spawn. Winter Fest is next.
 -- Shape: Key = { title, desc, from = { month, day }, to = { month, day }, event = Config.Events key,
 -- eventEvery = N, pick = 0.3, eventPick = 0.6 }. Shop items, slimes and traits join in with
 -- `holiday = "Key"`, and HolidayService's DECORATE dresses up the map.
-Config.Holidays = {}
+Config.Holidays = {
+	Winter = {
+		title = "❄️ WINTER FEST",
+		desc = "Winter slimes on the belt, snow, and ❄️ Snowfall events with gift drops!",
+		from = { month = 12, day = 10 },
+		to = { month = 1, day = 5 },
+		event = "Snowfall",
+		eventEvery = 2,
+		pick = 0.3, -- chance a roll picks a holiday slime when its rarity has one
+		eventPick = 0.6, -- the same chance during the holiday's own event
+	},
+}
 
 -- The weekly Slime Storm: a big live event at fixed UTC times, so every server gets it at
 -- once and players learn to show up (like Steal a Brainrot's Admin Abuse). wday: 1 = Sunday.
@@ -135,6 +151,7 @@ Config.EventDrops = {
 		CashFrenzy = { name = "Money Bag", icon = "💸", color = Color3.fromRGB(110, 230, 110), material = "Fabric", reward = { cashSeconds = 35, cashMin = 200 } },
 		LuckyHour = { name = "Clover Box", icon = "🍀", color = Color3.fromRGB(90, 230, 110), material = "Grass", reward = { luckMinutes = 3 } },
 		SlimeStorm = { name = "Storm Crate", icon = "⛈️", color = Color3.fromRGB(150, 140, 255), material = "Neon", reward = { cashSeconds = 45, cashMin = 300, luckMinutes = 2 } },
+		Snowfall = { name = "Winter Gift", icon = "🎁", color = Color3.fromRGB(230, 50, 60), material = "SmoothPlastic", reward = { cashSeconds = 30, cashMin = 200, snacks = 1 } },
 		Blackout = { name = "Glow Orb", icon = "🍄", color = Color3.fromRGB(110, 255, 150), material = "Neon", reward = { snackKey = "Glowcap" } },
 	},
 	-- Odds inside a Lucky Box (shown on pickup in the notification).
@@ -156,6 +173,8 @@ Config.MaxTraits = 3
 Config.Traits = {
 	Sparkly = { icon = "✨", mult = 1.5, chance = 0.03, color = Color3.fromRGB(255, 255, 200) },
 	-- Spooky and Haunted are from Halloween 2026: kept so slimes that have them still count, never rolled now.
+	Frosty = { icon = "⛄", mult = 2.5, chance = 0.05, holiday = "Winter", color = Color3.fromRGB(200, 235, 255) },
+	Frozen = { icon = "❄️", mult = 4, chance = 0.08, event = "Snowfall", color = Color3.fromRGB(120, 210, 255) },
 	Spooky = { icon = "👻", mult = 2.5, chance = 0.05, holiday = "Halloween", color = Color3.fromRGB(200, 120, 255) },
 	Haunted = { icon = "🎃", mult = 4, chance = 0.08, event = "PumpkinNight", color = Color3.fromRGB(255, 140, 30) },
 	Midas = { icon = "👑", mult = 3, chance = 0.08, event = "GoldenHour", color = Color3.fromRGB(255, 210, 60) },
@@ -634,7 +653,7 @@ Config.EventMusic = {
 }
 
 -- Holiday playlists: replace Config.Music while the holiday is on (no event running).
-Config.HolidayMusic = {}
+Config.HolidayMusic = {} -- none for Winter yet: the main playlist keeps playing
 
 Config.Sounds = {
 	Ping = "rbxasset://sounds/electronicpingshort.wav",
@@ -676,28 +695,33 @@ Config.Slimes = {
 	{ id = "Minty", name = "Mintolini Freschino", rarity = "Uncommon", price = 400, income = 10, color = Color3.fromRGB(150, 255, 210), size = 3, extra = { "ears" } },
 	{ id = "Bubblegum", name = "Bubbaloo Gommarella", rarity = "Uncommon", price = 900, income = 20, color = Color3.fromRGB(255, 140, 200), size = 3.1, extra = { "bow" } },
 	{ id = "Pumpkin", name = "Zucchino Pumpkinello", rarity = "Uncommon", price = 1500, income = 32, color = Color3.fromRGB(255, 130, 20), size = 3.2, extra = { "leaf", "jackface" }, holiday = "Halloween" },
+	{ id = "Snowy", name = "Fiocchino Nevosino", rarity = "Uncommon", price = 1500, income = 32, color = Color3.fromRGB(240, 248, 255), size = 3.2, extra = { "band" }, holiday = "Winter" },
 
 	{ id = "Lava", name = "Lavarino Bollentino", rarity = "Rare", price = 3000, income = 55, color = Color3.fromRGB(255, 90, 20), size = 3.3, extra = { "horns" } },
 	{ id = "Frosty", name = "Frostolo Brrrrino", rarity = "Rare", price = 7500, income = 120, color = Color3.fromRGB(190, 240, 255), size = 3.4, extra = { "spikes" } },
 	{ id = "Stormy", name = "Nuvolone Tempestino", rarity = "Rare", price = 12000, income = 260, color = Color3.fromRGB(120, 130, 200), size = 3.4, extra = { "antenna", "ears" }, storm = true },
 	{ id = "Batty", name = "Pipistrellino Svolazzone", rarity = "Rare", price = 10000, income = 200, color = Color3.fromRGB(95, 70, 120), size = 3.4, extra = { "ears", "batwings", "fangs" }, holiday = "Halloween" },
+	{ id = "Rudy", name = "Rennino Nasorosso", rarity = "Rare", price = 10000, income = 200, color = Color3.fromRGB(150, 95, 55), size = 3.4, extra = { "horns", "ears" }, holiday = "Winter" },
 	{ id = "Zappy", name = "Zappadoodle Zappazap", rarity = "Rare", price = 15000, income = 220, color = Color3.fromRGB(255, 240, 60), size = 3.4, extra = { "antenna" } },
 
 	{ id = "Toxic", name = "Toxicolli Bleghissimo", rarity = "Epic", price = 25000, income = 350, color = Color3.fromRGB(170, 255, 0), size = 3.6, extra = { "spikes" } },
 	{ id = "Galaxy", name = "Galassio Stellarino", rarity = "Epic", price = 60000, income = 750, color = Color3.fromRGB(90, 40, 200), size = 3.7, extra = { "halo" } },
 	{ id = "Ghosty", name = "Boo Boo Fantasmino", rarity = "Epic", price = 90000, income = 1100, color = Color3.fromRGB(235, 235, 255), size = 3.8, holiday = "Halloween" },
+	{ id = "Gifty", name = "Regalino Fiocchetto", rarity = "Epic", price = 90000, income = 1100, color = Color3.fromRGB(230, 50, 60), size = 3.8, extra = { "bow" }, holiday = "Winter" },
 	{ id = "Thunderbolt", name = "Tuono Tuono Boltaccio", rarity = "Epic", price = 120000, income = 2000, color = Color3.fromRGB(255, 255, 120), size = 3.8, extra = { "spikes", "antenna" }, storm = true },
 	{ id = "Ninja", name = "Ninjarino Shhhhini", rarity = "Epic", price = 150000, income = 1600, color = Color3.fromRGB(50, 50, 60), size = 3.7, extra = { "band" } },
 
 	{ id = "Golden", name = "Goldoni Ricchissimo", rarity = "Legendary", price = 250000, income = 2500, color = Color3.fromRGB(255, 200, 40), size = 4, extra = { "crown" } },
 	{ id = "Rainbow", name = "Arcobalenino Sparkalala", rarity = "Legendary", price = 600000, income = 5500, color = Color3.fromRGB(255, 100, 255), size = 4.1, extra = { "halo" } },
 	{ id = "Vampire", name = "Vampirelli Bitebite", rarity = "Legendary", price = 1200000, income = 10000, color = Color3.fromRGB(140, 0, 30), size = 4.3, aura = Color3.fromRGB(220, 0, 40), extra = { "fangs", "batwings" }, holiday = "Halloween" },
+	{ id = "Frostbite", name = "Ghiacciolo Brividini", rarity = "Legendary", price = 1200000, income = 10000, color = Color3.fromRGB(150, 220, 255), size = 4.3, aura = Color3.fromRGB(120, 200, 255), extra = { "spikes", "halo" }, holiday = "Winter" },
 	{ id = "Tempest", name = "Uraganino Tempestoso", rarity = "Legendary", price = 1500000, income = 18000, color = Color3.fromRGB(80, 60, 200), size = 4.4, aura = Color3.fromRGB(120, 190, 255), extra = { "angelwings", "halo" }, storm = true },
 	{ id = "Dragon", name = "Draghettino Fiammifero", rarity = "Legendary", price = 2000000, income = 15000, color = Color3.fromRGB(40, 180, 90), size = 4.4, extra = { "horns", "dragonwings" } },
 
 	{ id = "Void", name = "Vuotolino Nullissimo", rarity = "Mythic", price = 4000000, income = 28000, color = Color3.fromRGB(30, 0, 60), size = 4.5, aura = Color3.fromRGB(170, 0, 255), extra = { "horns", "demonwings" } },
 	{ id = "Angel", name = "Angelino Halollo", rarity = "Mythic", price = 9000000, income = 60000, color = Color3.fromRGB(255, 255, 230), size = 4.6, aura = Color3.fromRGB(255, 225, 120), extra = { "angelwings", "halo" } },
 	{ id = "Witchy", name = "Streghina Pozionella", rarity = "Mythic", price = 12000000, income = 85000, color = Color3.fromRGB(130, 220, 90), size = 4.6, aura = Color3.fromRGB(170, 70, 255), extra = { "witchhat" }, holiday = "Halloween" },
+	{ id = "Aurora", name = "Aurorina Boreale", rarity = "Mythic", price = 12000000, income = 85000, color = Color3.fromRGB(90, 240, 200), size = 4.6, aura = Color3.fromRGB(170, 110, 255), extra = { "crown", "angelwings" }, holiday = "Winter" },
 	{ id = "Phoenix", name = "Fenicino Fuocobello", rarity = "Mythic", price = 20000000, income = 120000, color = Color3.fromRGB(255, 110, 30), size = 4.8, aura = Color3.fromRGB(255, 120, 30), extra = { "firewings", "crown" } },
 
 	{ id = "Cosmic", name = "Cosmolino Universone", rarity = "Divine", price = 60000000, income = 320000, color = Color3.fromRGB(60, 90, 255), size = 5, extra = { "halo", "antenna" } },

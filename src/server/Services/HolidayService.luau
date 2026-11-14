@@ -7,6 +7,7 @@ local Players = game:GetService("Players")
 
 local Config = require(game.ReplicatedStorage.Shared.Config)
 local Net = require(script.Parent.Net)
+local MapBuilder = require(script.Parent.MapBuilder)
 
 local HolidayService = {}
 
@@ -81,7 +82,102 @@ end
 
 -- Decoration builders by holiday key: each fills `decor` with parts (see `part` above).
 local DECORATE: { [string]: () -> () } = {}
-HolidayService.Part = part -- for builders added to DECORATE
+
+-- ===== Winter Fest decorations =====
+
+local WHITE = Color3.fromRGB(245, 248, 255)
+
+-- A snowman standing on the ground, facing along `look`.
+local function snowman(pos: Vector3, look: Vector3, size: number)
+	local cf = CFrame.lookAt(pos, pos + look)
+	local y = 0
+	local top = cf
+	for i, d in { size, size * 0.72, size * 0.5 } do
+		y += d * (if i == 1 then 0.45 else 0.4)
+		top = cf * CFrame.new(0, y, 0)
+		part({ Name = "Snowman", Shape = Enum.PartType.Ball, Size = Vector3.one * d, CFrame = top, Color = WHITE, Material = Enum.Material.Sand, CanCollide = i == 1 })
+		y += d * 0.4
+	end
+	local head = size * 0.5
+	for _, s in { -1, 1 } do
+		part({ Name = "SnowmanEye", Shape = Enum.PartType.Ball, Size = Vector3.one * head * 0.14, CFrame = top * CFrame.new(s * head * 0.18, head * 0.1, -head * 0.45), Color = Color3.fromRGB(25, 25, 35), CanCollide = false })
+	end
+	part({ Name = "SnowmanNose", Size = Vector3.new(head * 0.12, head * 0.12, head * 0.45), CFrame = top * CFrame.new(0, 0, -head * 0.65), Color = Color3.fromRGB(255, 130, 30), CanCollide = false })
+	part({ Name = "SnowmanHatBrim", Shape = Enum.PartType.Cylinder, Size = Vector3.new(head * 0.08, head * 0.95, head * 0.95), CFrame = top * CFrame.new(0, head * 0.42, 0) * CFrame.Angles(0, 0, math.pi / 2), Color = Color3.fromRGB(30, 30, 40), CanCollide = false })
+	part({ Name = "SnowmanHat", Shape = Enum.PartType.Cylinder, Size = Vector3.new(head * 0.5, head * 0.6, head * 0.6), CFrame = top * CFrame.new(0, head * 0.7, 0) * CFrame.Angles(0, 0, math.pi / 2), Color = Color3.fromRGB(30, 30, 40), CanCollide = false })
+	part({ Name = "SnowmanScarf", Shape = Enum.PartType.Cylinder, Size = Vector3.new(head * 0.2, head * 0.95, head * 0.95), CFrame = top * CFrame.new(0, -head * 0.42, 0) * CFrame.Angles(0, 0, math.pi / 2), Color = Color3.fromRGB(220, 50, 60), Material = Enum.Material.Fabric, CanCollide = false })
+end
+
+-- A wrapped present with a ribbon.
+local function gift(pos: Vector3, size: number, color: Color3, yaw: number)
+	local cf = CFrame.new(pos + Vector3.new(0, size / 2, 0)) * CFrame.Angles(0, yaw, 0)
+	part({ Name = "Gift", Size = Vector3.one * size, CFrame = cf, Color = color, Material = Enum.Material.SmoothPlastic })
+	local ribbon = Color3.fromRGB(255, 225, 90)
+	part({ Name = "GiftRibbon", Size = Vector3.new(size * 1.02, size * 1.02, size * 0.18), CFrame = cf, Color = ribbon, CanCollide = false })
+	part({ Name = "GiftRibbon", Size = Vector3.new(size * 0.18, size * 1.02, size * 1.02), CFrame = cf, Color = ribbon, CanCollide = false })
+	part({ Name = "GiftBow", Shape = Enum.PartType.Ball, Size = Vector3.one * size * 0.35, CFrame = cf * CFrame.new(0, size * 0.6, 0), Color = ribbon, CanCollide = false })
+end
+
+-- A big decorated tree: green tiers that get smaller, lights and a star on top.
+local function tree(pos: Vector3, height: number)
+	part({ Name = "TreeTrunk", Shape = Enum.PartType.Cylinder, Size = Vector3.new(height * 0.18, height * 0.1, height * 0.1), CFrame = CFrame.new(pos + Vector3.new(0, height * 0.09, 0)) * CFrame.Angles(0, 0, math.pi / 2), Color = Color3.fromRGB(110, 75, 45), Material = Enum.Material.Wood })
+	local bulbs = { Color3.fromRGB(255, 70, 70), Color3.fromRGB(255, 220, 90), Color3.fromRGB(110, 200, 255), WHITE }
+	local tiers = 5
+	local n = 0
+	for i = 1, tiers do
+		local width = height * 0.6 * (1 - (i - 1) / (tiers + 0.6))
+		local y = height * (0.2 + (i - 1) * 0.15)
+		part({ Name = "TreeTier", Shape = Enum.PartType.Cylinder, Size = Vector3.new(height * 0.14, width, width), CFrame = CFrame.new(pos + Vector3.new(0, y, 0)) * CFrame.Angles(0, 0, math.pi / 2), Color = Color3.fromRGB(35, 120 + i * 8, 60), Material = Enum.Material.Grass, CanCollide = i == 1 })
+		for k = 1, 6 do
+			n += 1
+			local a = k / 6 * math.pi * 2 + i
+			part({ Name = "TreeLight", Shape = Enum.PartType.Ball, Size = Vector3.one * height * 0.035, Position = pos + Vector3.new(math.cos(a) * width / 2, y - height * 0.05, math.sin(a) * width / 2), Color = bulbs[n % #bulbs + 1], Material = Enum.Material.Neon, CanCollide = false })
+		end
+	end
+	local star = part({ Name = "TreeStar", Shape = Enum.PartType.Ball, Size = Vector3.one * height * 0.09, Position = pos + Vector3.new(0, height * 0.93, 0), Color = Color3.fromRGB(255, 225, 90), Material = Enum.Material.Neon, CanCollide = false })
+	local light = Instance.new("PointLight")
+	light.Color = Color3.fromRGB(255, 225, 150)
+	light.Range = height
+	light.Brightness = 1.5
+	light.Shadows = false
+	light.Parent = star
+end
+
+DECORATE.Winter = function()
+	-- Snowmen along both picket fences, facing the street, clear of the base paths.
+	for _, side in { 1, -1 } do
+		for x = -192, 192, 32 do
+			local clear = math.abs(x) > 12
+			for _, px in MapBuilder.PlotXs do
+				clear = clear and math.abs(x - px) > 12
+			end
+			if clear then
+				snowman(Vector3.new(x, 0, side * 17.5), Vector3.new(0, 0, -side), 3)
+			end
+		end
+	end
+	-- Two big trees by the spawn with presents under them.
+	local wrap = { Color3.fromRGB(230, 50, 60), Color3.fromRGB(60, 170, 90), Color3.fromRGB(80, 150, 255), Color3.fromRGB(190, 110, 255) }
+	for _, x in { -22, 22 } do
+		tree(Vector3.new(x, 0, -40), 22)
+		for k = 1, 5 do
+			local a = k / 5 * math.pi * 2
+			gift(Vector3.new(x + math.cos(a) * 8, 0, -40 + math.sin(a) * 8), 1.6 + (k % 3) * 0.5, wrap[k % #wrap + 1], a)
+		end
+	end
+	-- Present piles in the gardens between the bases.
+	for _, side in { 1, -1 } do
+		for i = 1, #MapBuilder.PlotXs - 1 do
+			local x = (MapBuilder.PlotXs[i] + MapBuilder.PlotXs[i + 1]) / 2
+			for k = -1, 1 do
+				gift(Vector3.new(x + k * 4, 0, side * (MapBuilder.PlotZ - 12)), 2 + (k + 1) * 0.4, wrap[(i + k) % #wrap + 1], k * 0.5)
+			end
+		end
+	end
+	-- Red, white and icy street lights and bunting.
+	recolor({ Bulb = true }, { Color3.fromRGB(255, 70, 70), WHITE, Color3.fromRGB(120, 200, 255) })
+	recolor({ BuntingFlag = true }, { Color3.fromRGB(220, 50, 60), WHITE, Color3.fromRGB(60, 170, 90) })
+end
 
 local function undecorate()
 	if decor then

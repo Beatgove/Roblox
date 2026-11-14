@@ -15,7 +15,12 @@ Buy slimes off the conveyor or roll the Slime Dispenser, they earn cash every se
 - Daily rewards: 7-day login calendar (cash, luck, Grow Boost, and the exclusive Sunny slime on day 7). Missing a day restarts it.
 - Raiding: thieves glow red with a THIEF tag; if the owner catches them, the slime bounces its way home.
 - Effects: hopping belt slimes, bouncing pens, rarity reveals, confetti, screen flashes, camera shake, Slime Rain drops, sounds.
-- Holidays (`Config.Holidays`): a calendar framework for seasonal events (own slimes, traits, event, sky, music, shop rows and map dressing while the dates are on). None is scheduled right now. Halloween 2026 has ended and its content is removed; players keep the Halloween slimes and traits they earned.
+- Holidays (`Config.Holidays`): seasonal events that switch on by themselves from the UTC date. Halloween 2026 has ended and its content is removed; players keep the Halloween slimes and traits they earned. Next is ❄️ Winter Fest (Dec 10 to Jan 4, UTC):
+  - Winter slimes on the belt and Dispenser: Snowy, Rudy, Gifty, Frostbite and the Mythic Aurora (30% of a roll when its rarity has one, odds on the Dispenser board). Players keep them afterwards.
+  - Every 2nd server event is ❄️ Snowfall: heavy snow, 2x luck, Winter Gifts falling in the street and the ❄️ Frozen trait (x4). New slimes can also be ⛄ Frosty (x2.5).
+  - Snow falls all event long, and the map gets snowmen, two big lit trees by the spawn, present piles and red, white and icy lights.
+  - Code `WINTER` works only during the event. Winter shop rows (Start Snowfall 149 R$, Winter Pack 199 R$ with fixed contents) stay hidden until their IDs are in `Config.Products`.
+  - Test in Studio with the debug command `holiday Winter` (`holiday calendar` to go back).
 - Shop offers (`Offers.luau`): a small card with a Buy button appears at the moment an item helps (a shield right after being robbed, a cash pack when short on cash, more pens when full). At most one every 2.5 minutes, never during the first-time guide, never an unprompted purchase window.
 - Shop: passes you own show OWNED, items without an ID yet are hidden. New: 🎁 Starter Pack (99 R$, one per player, fixed contents: Epic Toxic slime + 30 min 5x Luck + cash) and Mega Cash (999 R$). Create both as developer products in Creator Hub and paste the IDs into `Config.Products`.
 - Gear shop (cash): Slap Hand (free), Speed Coil, Gravity Coil, Slime Trap (Rebirth 1), Slime Taser (Rebirth 2). Slapping or zapping a thief knocks your slime loose and it bounces home.

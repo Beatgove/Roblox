@@ -31,6 +31,9 @@ local function redeem(player: Player, raw: any): (boolean, string)
 	if not code then
 		return false, "Invalid code."
 	end
+	if code.from and os.time() < code.from then
+		return false, "Invalid code."
+	end
 	if code.expires and os.time() >= code.expires then
 		return false, "That code has expired."
 	end

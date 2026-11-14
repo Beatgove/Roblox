@@ -76,7 +76,19 @@ local PROFILES = {
 		clouds = { Cover = 0.75, Density = 0.6, Color = Color3.fromRGB(200, 240, 210) },
 		air = { Color = Color3.fromRGB(205, 240, 220), Decay = Color3.fromRGB(110, 170, 150), Haze = 0.9 },
 	},
+	Snowfall = {
+		clouds = { Cover = 0.85, Density = 0.7, Color = Color3.fromRGB(225, 235, 250) },
+		air = { Color = Color3.fromRGB(215, 230, 250), Decay = Color3.fromRGB(150, 180, 230), Haze = 1.8 },
+		time = 16.5,
+		fall = { texture = SPARKLE, color = seq(Color3.new(1, 1, 1)), rate = 160, speed = 7, size = 0.3, light = 0.1 },
+	},
 	-- Holidays: how the sky looks all holiday long when no event is running.
+	Winter = {
+		clouds = { Cover = 0.7, Density = 0.55, Color = Color3.fromRGB(235, 242, 255) },
+		air = { Color = Color3.fromRGB(220, 235, 252), Decay = Color3.fromRGB(160, 190, 235), Haze = 1.1 },
+		time = 15.5,
+		fall = { texture = SPARKLE, color = seq(Color3.new(1, 1, 1)), rate = 60, speed = 4, size = 0.3, light = 0.1 },
+	},
 	King = {
 		clouds = { Cover = 0.9, Density = 0.85, Color = Color3.fromRGB(85, 55, 105) },
 		air = { Color = Color3.fromRGB(175, 130, 200), Decay = Color3.fromRGB(80, 30, 90), Haze = 1.8 },
