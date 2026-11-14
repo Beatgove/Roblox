@@ -11,8 +11,6 @@ Config.GamePasses = {
 	ExtraPens = { id = 2052317983, name = "Extra Pens", price = 149, desc = "+4 pen slots for more slimes." },
 	AutoCollect = { id = 2053541941, name = "Auto Collect", price = 99, desc = "Cash goes straight to you, no collector needed." },
 	AutoClicker = { id = 2055473882, name = "Auto Clicker", price = 149, desc = "Auto reels fish, auto whacks arcade slimes and auto holds squirming slimes. Other auto clickers are blocked." },
-	-- Holiday items only show in the shop while their holiday is on (Config.Holidays).
-	CandyBucket = { id = 2052419951, name = "🍬 Candy Bucket", price = 99, desc = "Trick-or-treat: double treats and knock again twice as fast, every Halloween.", holiday = "Halloween" },
 }
 
 Config.Products = {
@@ -22,10 +20,16 @@ Config.Products = {
 	Luck = { id = 3722161098, name = "5x Luck (15 min)", price = 79, desc = "5x Rare+ odds on the Slime Dispenser. Odds are shown on the machine.", kind = "Luck", seconds = 900 },
 	InstantLock = { id = 3722161226, name = "Shield (5 min)", price = 39, desc = "Nobody can raid your base for 5 minutes.", kind = "Lock", seconds = 300 },
 	GrowBoost = { id = 3722161320, name = "Grow Boost", price = 49, desc = "Every slime you own grows one stage now.", kind = "Grow" },
+	-- New items: create them in Creator Hub (Monetization > Developer Products), paste the IDs.
+	-- Until then (id = 0) they stay hidden from the shop.
+	StarterPack = { id = 0, name = "🎁 Starter Pack", price = 99, desc = "Epic Toxic slime + 30 min of 5x LUCK + cash. Always the same, no random.", kind = "Pack", reward = { slime = "Toxic", luckMinutes = 30, cashSeconds = 600, cashMin = 5000 }, once = true },
+	MegaCash = { id = 0, name = "Mega Cash", price = 999, desc = "12 hours of your income (min $500K).", kind = "Cash", seconds = 43200, min = 500000 },
 	SlimeRain = { id = 3722161453, name = "Server Slime Rain", price = 199, desc = "Start a Slime Rain for everyone. Rare slimes x5!", kind = "Rain" },
-	PumpkinNight = { id = 3722161727, name = "🎃 Start Pumpkin Night", price = 149, desc = "Start Pumpkin Night for the whole server: Halloween slimes, 2x luck, candy drops!", kind = "Event", event = "PumpkinNight", holiday = "Halloween" },
-	HalloweenPack = { id = 3722161577, name = "🦇 Halloween Pack", price = 199, desc = "The Batty slime + 30 minutes of 5x LUCK. Always the same, no random.", kind = "Pack", reward = { slime = "Batty", luckMinutes = 30 }, holiday = "Halloween" },
 }
+
+-- Shop suggestions (Offers.luau): a small card when a player needs something, like a
+-- shield right after being robbed. At most one every gapSeconds, the same one every repeatSeconds.
+Config.Offers = { gapSeconds = 150, repeatSeconds = 600, showSeconds = 14 }
 
 -- Set true to pretend you own every game pass while testing in Studio.
 Config.StudioOwnsAllPasses = false
@@ -80,36 +84,18 @@ Config.Events = {
 	LuckyHour = { title = "🍀 LUCKY HOUR", desc = "3x luck on the belt and Dispenser!", luck = 3, tint = Color3.fromRGB(200, 255, 210) },
 	-- Weekly, on a fixed schedule on every server at once (see Config.Storm). Never rolled randomly.
 	SlimeStorm = { title = "⛈️ SLIME STORM", desc = "Storm-only slimes, 3x luck, 2x cash and ⚡ Charged strikes!", luck = 3, incomeMult = 2, tint = Color3.fromRGB(190, 170, 255), scheduled = true },
-	-- Holiday events only roll while their holiday is on (see Config.Holidays).
-	PumpkinNight = { title = "🎃 PUMPKIN NIGHT", desc = "Halloween slimes everywhere, 2x luck and 🎃 Haunted slimes (x4 cash)!", luck = 2, tint = Color3.fromRGB(255, 175, 120), holiday = "Halloween" },
 }
 
 -- Holidays: special events on the calendar (UTC dates; `to` is the first day after it ends).
 -- While one is on, its slimes (Config.Slimes `holiday`) show up on the belt and Dispenser,
 -- the map gets dressed up, the music changes, and every `eventEvery`th server event is the
 -- holiday's own event. Add the next holiday here (Christmas, Easter...) the same way.
-Config.Holidays = {
-	Halloween = {
-		title = "🎃 HALLOWEEN",
-		desc = "Spooky slimes on the belt, 🎃 Pumpkin Night events and trick-or-treat at every base!",
-		from = { month = 10, day = 17 },
-		to = { month = 11, day = 2 },
-		event = "PumpkinNight",
-		eventEvery = 2,
-		pick = 0.3, -- chance a roll picks a holiday slime when its rarity has one
-		eventPick = 0.6, -- the same chance during the holiday's own event
-		-- Knock on any other player's base door once every `cooldown` seconds per base.
-		-- The odds are shown on the door prompt.
-		trickOrTreat = {
-			cooldown = 300,
-			outcomes = {
-				{ label = "🍬 Treat", weight = 70, reward = { cashSeconds = 20, cashMin = 150 } },
-				{ label = "🍭 Big Treat", weight = 20, reward = { cashSeconds = 40, cashMin = 300, snacks = 1 } },
-				{ label = "👻 Trick", weight = 10, trick = true },
-			},
-		},
-	},
-}
+-- None right now. Halloween 2026 is over: its slimes and traits stay in the lists below so
+-- players keep the ones they own, but they no longer spawn.
+-- Shape: Key = { title, desc, from = { month, day }, to = { month, day }, event = Config.Events key,
+-- eventEvery = N, pick = 0.3, eventPick = 0.6 }. Shop items, slimes and traits join in with
+-- `holiday = "Key"`, and HolidayService's DECORATE dresses up the map.
+Config.Holidays = {}
 
 -- The weekly Slime Storm: a big live event at fixed UTC times, so every server gets it at
 -- once and players learn to show up (like Steal a Brainrot's Admin Abuse). wday: 1 = Sunday.
@@ -150,7 +136,6 @@ Config.EventDrops = {
 		LuckyHour = { name = "Clover Box", icon = "🍀", color = Color3.fromRGB(90, 230, 110), material = "Grass", reward = { luckMinutes = 3 } },
 		SlimeStorm = { name = "Storm Crate", icon = "⛈️", color = Color3.fromRGB(150, 140, 255), material = "Neon", reward = { cashSeconds = 45, cashMin = 300, luckMinutes = 2 } },
 		Blackout = { name = "Glow Orb", icon = "🍄", color = Color3.fromRGB(110, 255, 150), material = "Neon", reward = { snackKey = "Glowcap" } },
-		PumpkinNight = { name = "Candy Pumpkin", icon = "🎃", color = Color3.fromRGB(255, 130, 20), material = "SmoothPlastic", reward = { cashSeconds = 30, cashMin = 200, snacks = 1 } },
 	},
 	-- Odds inside a Lucky Box (shown on pickup in the notification).
 	lucky = {
@@ -170,6 +155,7 @@ Config.EventDrops = {
 Config.MaxTraits = 3
 Config.Traits = {
 	Sparkly = { icon = "✨", mult = 1.5, chance = 0.03, color = Color3.fromRGB(255, 255, 200) },
+	-- Spooky and Haunted are from Halloween 2026: kept so slimes that have them still count, never rolled now.
 	Spooky = { icon = "👻", mult = 2.5, chance = 0.05, holiday = "Halloween", color = Color3.fromRGB(200, 120, 255) },
 	Haunted = { icon = "🎃", mult = 4, chance = 0.08, event = "PumpkinNight", color = Color3.fromRGB(255, 140, 30) },
 	Midas = { icon = "👑", mult = 3, chance = 0.08, event = "GoldenHour", color = Color3.fromRGB(255, 210, 60) },
@@ -645,18 +631,10 @@ Config.EventMusic = {
 	Blackout = { id = "rbxassetid://1847313950", name = "Spooky Kooky" },
 	SlimeRain = { id = "rbxassetid://1836420164", name = "Celebration Time" },
 	King = { id = "rbxassetid://9045156325", name = "Fire In The Sky" },
-	PumpkinNight = { id = "rbxassetid://1836009678", name = "Fast Paced Halloween" },
 }
 
 -- Holiday playlists: replace Config.Music while the holiday is on (no event running).
-Config.HolidayMusic = {
-	Halloween = {
-		{ id = "rbxassetid://1836009626", name = "Halloween Horrors Waltz" },
-		{ id = "rbxassetid://139190190976686", name = "Halloween Music Box" },
-		{ id = "rbxassetid://1837467198", name = "Night of the Ghouls" },
-		{ id = "rbxassetid://1838592691", name = "Halloween Night" },
-	},
-}
+Config.HolidayMusic = {}
 
 Config.Sounds = {
 	Ping = "rbxasset://sounds/electronicpingshort.wav",
@@ -823,5 +801,12 @@ Config.PhoneAlerts = {
 	secretName = "notifications_key",
 	everyHours = 20, -- don't try more often than this per player (Roblox caps it at 1/day anyway)
 }
+
+-- Every shop item knows its own key (used by the shop UI and receipts).
+for _, group in { Config.GamePasses, Config.Products } do
+	for key, item in group do
+		(item :: any).key = key
+	end
+end
 
 return Config

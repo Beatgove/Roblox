@@ -1,5 +1,5 @@
 -- Server-wide events: every few minutes a random event (Golden Hour, Lava Storm, Candy Party,
--- Cash Frenzy, Lucky Hour, and holiday ones like Pumpkin Night) runs for everyone. Other services read Roller.ActiveEvent().
+-- Cash Frenzy, Lucky Hour, and holiday ones) runs for everyone. Other services read Roller.ActiveEvent().
 
 local Config = require(game.ReplicatedStorage.Shared.Config)
 local Net = require(script.Parent.Net)
@@ -36,7 +36,7 @@ function EventService.Start()
 			if workspace:GetAttribute("Event") == "SlimeStorm" and (workspace:GetAttribute("EventUntil") or 0) > workspace:GetServerTimeNow() then
 				continue
 			end
-			-- During a holiday, every few events is the holiday's own (Pumpkin Night...).
+			-- During a holiday, every few events is the holiday's own (Config.Holidays).
 			count += 1
 			local holiday = workspace:GetAttribute("Holiday")
 			local h = holiday and Config.Holidays[holiday]

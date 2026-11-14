@@ -12,6 +12,7 @@ local Roller = require(script.Parent.Roller)
 local Net = require(script.Parent.Net)
 local Signals = require(script.Parent.Signals)
 local Analytics = require(script.Parent.Analytics)
+local Offers = require(script.Parent.Offers)
 
 local ConveyorService = {}
 
@@ -68,11 +69,13 @@ local function spawnSlime()
 		if data.cash < price then
 			Net.Notify(player, "Not enough cash for " .. name .. " (" .. Util.Money(price) .. ")", "bad")
 			Net.Fx(player, "deny", {})
+			Offers.Suggest(player, "SmallCash", "Short on cash for that slime?")
 			return
 		end
 		if not PlotService.HasFreeSlot(player) then
 			Net.Notify(player, "Your pens are full! Sell a slime or rebirth for more space.", "bad")
 			Net.Fx(player, "deny", {})
+			Offers.Suggest(player, "ExtraPens", "Pens full? Get 4 more, forever.")
 			return
 		end
 		claimed = true

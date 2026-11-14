@@ -47,14 +47,6 @@ function DebugService.Start(services)
 			services.EventService.Run(arg or "LavaStorm", 60)
 		elseif cmd == "holiday" then
 			services.HolidayService.Force(if arg == "calendar" then nil else arg)
-		elseif cmd == "knock" then
-			-- Trick-or-treat at the first other base that has an owner (or the player's own).
-			for _, plot in services.PlotService.AllPlots() do
-				if plot.owner then
-					services.HolidayService.Knock(player, plot)
-					break
-				end
-			end
 		elseif cmd == "fuse" then
 			if data.fuse.active then
 				data.fuse.endsAt = os.time()

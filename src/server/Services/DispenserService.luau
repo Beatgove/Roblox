@@ -12,6 +12,7 @@ local Net = require(script.Parent.Net)
 local Signals = require(script.Parent.Signals)
 local Analytics = require(script.Parent.Analytics)
 local Policy = require(script.Parent.Policy)
+local Offers = require(script.Parent.Offers)
 
 local DispenserService = {}
 
@@ -80,11 +81,13 @@ local function roll(player: Player, free: boolean?, minLuck: number?): boolean
 	if data.cash < cost then
 		Net.Notify(player, "A roll costs " .. Util.Money(cost) .. ". Collect more cash!", "bad")
 		Net.Fx(player, "deny", {})
+		Offers.Suggest(player, "SmallCash", "Short on cash for a roll?")
 		return false
 	end
 	if not PlotService.HasFreeSlot(player) then
 		Net.Notify(player, "Your pens are full! Sell a slime or rebirth for more space.", "bad")
 		Net.Fx(player, "deny", {})
+		Offers.Suggest(player, "ExtraPens", "Pens full? Get 4 more, forever.")
 		return false
 	end
 	if not free then

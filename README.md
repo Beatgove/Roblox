@@ -7,21 +7,17 @@ Buy slimes off the conveyor or roll the Slime Dispenser, they earn cash every se
 **What's in it**
 - 32 slimes across 9 rarities (Common to Secret, plus code-only Exclusives), each with its own look: crowns, halos, horns, antennae and flapping wings that fit the slime (feathered angel wings, fire wings, leathery demon, dragon and bat wings). Auras grow with rarity: sparkles from Rare, a glowing ground ring from Epic, a breathing force-field shell from Legendary, orbiting orbs and flames from Mythic, and a second orbit with rising light for Divine and Secret. Evil slimes get red or purple auras.
 - Mutations: Golden (x2), Lava (x3, Lava Storm), Diamond (x4), Candy (x5, Candy Party), Rainbow (x8).
-- Traits (stack up to 3, multipliers add up): Sparkly, Spooky (October), and event traits Midas, Meteor, Sugar, Rich, Clover. During an event, meteors strike slimes already in your pens and can give them that event's trait.
+- Traits (stack up to 3, multipliers add up): Sparkly, and event traits Midas, Meteor, Sugar, Rich, Clover. During an event, meteors strike slimes already in your pens and can give them that event's trait.
 - Slime Dispenser: pay cash for a random slime, odds shown on the board next to it. 5x Luck boosts Rare+ odds (free for 10 minutes for new players, from codes, during Slime Rain, or bought).
-- Codes menu: `RELEASE`, `SLIMETIME`, `LUCKY`, `FREESLIME`, `SPOOKY` (Halloween, until Nov 1). Add more in `src/server/Services/Codes.luau` (server-only, so players can't read them early).
+- Codes menu: `RELEASE`, `SLIMETIME`, `LUCKY`, `FREESLIME`. Add more in `src/server/Services/Codes.luau` (server-only, so players can't read them early).
 - Slime Index: collection book, +1% income per slime discovered.
 - Merging: 3 identical slimes (hold R) fuse into one ★ slime with 3.5x income, up to ★★★.
 - Daily rewards: 7-day login calendar (cash, luck, Grow Boost, and the exclusive Sunny slime on day 7). Missing a day restarts it.
 - Raiding: thieves glow red with a THIEF tag; if the owner catches them, the slime bounces its way home.
 - Effects: hopping belt slimes, bouncing pens, rarity reveals, confetti, screen flashes, camera shake, Slime Rain drops, sounds.
-- 🎃 Holidays (`Config.Holidays`): special events on the calendar, starting with Halloween (Oct 17 to Nov 1, UTC). While it's on:
-  - Halloween slimes show up on the belt and Dispenser: Pumpkin, Batty, Ghosty, Vampire and the Mythic Witchy (30% of a roll when its rarity has one, odds on the Dispenser board). Players keep them after Halloween.
-  - Every 2nd server event is 🎃 Pumpkin Night: dusk sky with floating embers, its own song, 2x luck, Candy Pumpkins falling in the street and the 🎃 Haunted trait (x4). New slimes can also be 👻 Spooky (x2.5).
-  - The map gets jack-o'-lanterns, giant pumpkins by the spawn, little graveyards, floating ghosts, orange and purple lights, a sunset sky and 4 spooky songs.
-  - Trick-or-treat: every base door has a candy bowl. Knock on another player's base for 🍬 Treat 70% / 🍭 Big Treat 20% / 👻 Trick 10% (odds on the prompt), once per base every 5 minutes.
-  - Halloween shop (top of the shop, only while it's on): 🎃 Start Pumpkin Night for the server (149 R$), 🦇 Halloween Pack: Batty + 30 min 5x Luck (199 R$), 🍬 Candy Bucket pass: double treats and half the trick-or-treat wait (99 R$). Create them in Creator Hub and paste the IDs into `Config.Products` / `Config.GamePasses`.
-  - A 🎃 HALLOWEEN chip in the HUD counts down the days left. Add the next holiday in `Config.Holidays` the same way.
+- Holidays (`Config.Holidays`): a calendar framework for seasonal events (own slimes, traits, event, sky, music, shop rows and map dressing while the dates are on). None is scheduled right now. Halloween 2026 has ended and its content is removed; players keep the Halloween slimes and traits they earned.
+- Shop offers (`Offers.luau`): a small card with a Buy button appears at the moment an item helps (a shield right after being robbed, a cash pack when short on cash, more pens when full). At most one every 2.5 minutes, never during the first-time guide, never an unprompted purchase window.
+- Shop: passes you own show OWNED, items without an ID yet are hidden. New: 🎁 Starter Pack (99 R$, one per player, fixed contents: Epic Toxic slime + 30 min 5x Luck + cash) and Mega Cash (999 R$). Create both as developer products in Creator Hub and paste the IDs into `Config.Products`.
 - Gear shop (cash): Slap Hand (free), Speed Coil, Gravity Coil, Slime Trap (Rebirth 1), Slime Taser (Rebirth 2). Slapping or zapping a thief knocks your slime loose and it bounces home.
 - Server events every 8 minutes: Golden Hour (Golden x10), Lava Storm (Lava mutation x3), Candy Party (Candy mutation x5), Cash Frenzy (2x income), Lucky Hour (3x luck). The world changes color and things fall from the sky.
 - Playtime gifts: 7 presents that unlock from 2 to 60 minutes into a session, including free Dispenser rolls.

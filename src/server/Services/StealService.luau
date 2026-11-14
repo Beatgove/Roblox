@@ -16,6 +16,7 @@ local Signals = require(script.Parent.Signals)
 local BountyService = require(script.Parent.BountyService)
 local NemesisService = require(script.Parent.NemesisService)
 local PhoneAlerts = require(script.Parent.PhoneAlerts)
+local Offers = require(script.Parent.Offers)
 
 local StealService = {}
 
@@ -364,6 +365,7 @@ local function startSteal(thief: Player, victim: Player, slot: number)
 				Net.Notify(victim, thief.DisplayName .. " stole your " .. name .. (if isRevenge then " back!" else ". REVENGE: their shield can't stop you for " .. Util.Duration(Config.RevengeSeconds) .. "!"), "bad")
 				Net.Fx(victim, "stolen", {})
 				PhoneAlerts.Stolen(victim, thief, slime.id)
+				Offers.Suggest(victim, "InstantLock", "Robbed! Put a shield up right now.")
 				if not isRevenge then
 					setRevenge(victim, thief)
 					Net.Fx(victim, "revenge", { name = thief.DisplayName })

@@ -8,5 +8,4 @@ return {
 	SLIMETIME = { cash = 2500, incomeSeconds = 300, msg = "Cash boost!" },
 	LUCKY = { luckMinutes = 30, msg = "30 minutes of 5x LUCK!" },
 	FREESLIME = { slime = "Codey", msg = "You got the exclusive Codey slime!" },
-	SPOOKY = { slime = "PumpkinKing", expires = os.time({ year = 2026, month = 11, day = 1, hour = 0 }), msg = "Exclusive Pumpkin King slime!" },
 }

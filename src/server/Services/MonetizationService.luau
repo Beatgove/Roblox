@@ -58,6 +58,14 @@ local function grantProduct(player: Player, product): boolean
 	elseif product.kind == "Pack" then
 		local got = Rewards.Grant(player, product.reward)
 		Net.Notify(player, product.name .. ": " .. got .. "! Thanks for the support!", "epic")
+		if product.once then
+			local data = DataService.Get(player)
+			if data then
+				data.onceBought = data.onceBought or {}
+				data.onceBought[product.key] = true
+				player:SetAttribute("Bought_" .. product.key, true)
+			end
+		end
 	else
 		return false
 	end
@@ -128,6 +136,10 @@ local function addVipTag(player: Player, char: Model)
 end
 
 function MonetizationService.OnPlayer(player: Player)
+	local data = DataService.Get(player)
+	for key in (data and data.onceBought) or {} do
+		player:SetAttribute("Bought_" .. key, true)
+	end
 	player.CharacterAdded:Connect(function(char)
 		addVipTag(player, char)
 	end)
@@ -138,6 +150,14 @@ end
 
 function MonetizationService.Start()
 	MarketplaceService.ProcessReceipt = processReceipt
+
+	-- A pass found late (Roblox was slow to answer at join) still needs its perks drawn.
+	Passes.Changed.Event:Connect(function(player)
+		PlotService.Render(player)
+		if player.Character then
+			task.spawn(addVipTag, player, player.Character)
+		end
+	end)
 
 	MarketplaceService.PromptGamePassPurchaseFinished:Connect(function(player, passId, purchased)
 		if not purchased then
