@@ -23,7 +23,7 @@ Config.Products = {
 	-- New items: create them in Creator Hub (Monetization > Developer Products), paste the IDs.
 	-- Until then (id = 0) they stay hidden from the shop.
 	-- Winter Fest items (holiday = "Winter"): only in the shop while it is on.
-	Snowfall = { id = 0, name = "❄️ Start Snowfall", price = 149, desc = "Start Snowfall for the whole server: winter slimes, 2x luck, gift drops!", kind = "Event", event = "Snowfall", holiday = "Winter" },
+	Snowfall = { id = 0, name = "⛄ Start Snowfall", price = 149, desc = "Start Snowfall for the whole server: winter slimes, 2x luck, gift drops!", kind = "Event", event = "Snowfall", holiday = "Winter" },
 	WinterPack = { id = 0, name = "🎁 Winter Pack", price = 199, desc = "The Rudy slime + 30 minutes of 5x LUCK. Always the same, no random.", kind = "Pack", reward = { slime = "Rudy", luckMinutes = 30 }, holiday = "Winter" },
 	StarterPack = { id = 0, name = "🎁 Starter Pack", price = 99, desc = "Epic Toxic slime + 30 min of 5x LUCK + cash. Always the same, no random.", kind = "Pack", reward = { slime = "Toxic", luckMinutes = 30, cashSeconds = 600, cashMin = 5000 }, once = true },
 	MegaCash = { id = 0, name = "Mega Cash", price = 999, desc = "12 hours of your income (min $500K).", kind = "Cash", seconds = 43200, min = 500000 },
@@ -92,7 +92,7 @@ Config.Events = {
 	-- Weekly, on a fixed schedule on every server at once (see Config.Storm). Never rolled randomly.
 	SlimeStorm = { title = "⛈️ SLIME STORM", desc = "Storm-only slimes, 3x luck, 2x cash and ⚡ Charged strikes!", luck = 3, incomeMult = 2, tint = Color3.fromRGB(190, 170, 255), scheduled = true },
 	-- Holiday events only roll while their holiday is on (see Config.Holidays).
-	Snowfall = { title = "❄️ SNOWFALL", desc = "Winter slimes everywhere, 2x luck and ❄️ Frozen slimes (x4 cash)!", luck = 2, tint = Color3.fromRGB(205, 230, 255), holiday = "Winter" },
+	Snowfall = { title = "⛄ SNOWFALL", desc = "Winter slimes everywhere, 2x luck and ⛄ Frozen slimes (x4 cash)!", luck = 2, tint = Color3.fromRGB(205, 230, 255), holiday = "Winter" },
 }
 
 -- Holidays: special events on the calendar (UTC dates; `to` is the first day after it ends).
@@ -106,8 +106,8 @@ Config.Events = {
 -- `holiday = "Key"`, and HolidayService's DECORATE dresses up the map.
 Config.Holidays = {
 	Winter = {
-		title = "❄️ WINTER FEST",
-		desc = "Winter slimes on the belt, snow, and ❄️ Snowfall events with gift drops!",
+		title = "⛄ WINTER FEST",
+		desc = "Winter slimes on the belt, snow, and ⛄ Snowfall events with gift drops!",
 		from = { month = 12, day = 10 },
 		to = { month = 1, day = 5 },
 		event = "Snowfall",
@@ -177,8 +177,8 @@ Config.MaxTraits = 3
 Config.Traits = {
 	Sparkly = { icon = "✨", mult = 1.5, chance = 0.03, color = Color3.fromRGB(255, 255, 200) },
 	-- Spooky and Haunted are from Halloween 2026: kept so slimes that have them still count, never rolled now.
-	Frosty = { icon = "⛄", mult = 2.5, chance = 0.05, holiday = "Winter", color = Color3.fromRGB(200, 235, 255) },
-	Frozen = { icon = "❄️", mult = 4, chance = 0.08, event = "Snowfall", color = Color3.fromRGB(120, 210, 255) },
+	Frosty = { icon = "🧊", mult = 2.5, chance = 0.05, holiday = "Winter", color = Color3.fromRGB(200, 235, 255) },
+	Frozen = { icon = "⛄", mult = 4, chance = 0.08, event = "Snowfall", color = Color3.fromRGB(120, 210, 255) },
 	Spooky = { icon = "👻", mult = 2.5, chance = 0.05, holiday = "Halloween", color = Color3.fromRGB(200, 120, 255) },
 	Haunted = { icon = "🎃", mult = 4, chance = 0.08, event = "PumpkinNight", color = Color3.fromRGB(255, 140, 30) },
 	Midas = { icon = "👑", mult = 3, chance = 0.08, event = "GoldenHour", color = Color3.fromRGB(255, 210, 60) },

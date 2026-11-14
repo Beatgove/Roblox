@@ -244,69 +244,98 @@ local function buildBelt(map: Folder)
 	beam.Color = ColorSequence.new(Color3.fromRGB(120, 255, 160))
 	beam.Parent = belt
 
-	-- Glowing portals at both ends of the belt. Client code spins/pulses anything tagged "Pulse".
-	local function portal(pos: Vector3, color: Color3, label: string)
-		local ring = Instance.new("Model")
-		ring.Name = "Portal"
-		for _, z in { -7.5, 7.5 } do
-			local pillar = part({
-				Name = "Pillar",
-				Size = Vector3.new(3, 16, 3),
-				Position = pos + Vector3.new(0, 8, z),
-				Color = Color3.fromRGB(40, 30, 70),
-				Material = Enum.Material.Slate,
-			})
-			pillar.Parent = ring
-			part({
-				Name = "Trim",
-				Size = Vector3.new(3.3, 16, 0.6),
-				Position = pos + Vector3.new(0, 8, z - math.sign(z) * 1.5),
-				Color = color,
-				Material = Enum.Material.Neon,
-				CanCollide = false,
-			}).Parent = ring
+	-- Cross slats so the belt reads as a conveyor, not a road.
+	for x = -length / 2 + 3, length / 2 - 3, 6 do
+		part({ Name = "BeltSlat", Size = Vector3.new(1.2, 0.06, 9.4), Position = Vector3.new(x, 1.52, 0), Color = Color3.fromRGB(72, 72, 86), Material = Enum.Material.Metal, CanCollide = false, CanQuery = false, CastShadow = false }).Parent = map
+	end
+
+	-- A machine at each end so slimes come from somewhere and go somewhere: the Slime Factory
+	-- pushes them out of its tunnel, and the Recycler at the far end swallows the ones nobody
+	-- bought. `out` is +1 or -1: which way along X is away from the belt. Client code pulses
+	-- anything tagged "Pulse".
+	local function machine(pos: Vector3, out: number, color: Color3, label: string, factory: boolean)
+		local model = Instance.new("Model")
+		model.Name = if factory then "SlimeFactory" else "SlimeRecycler"
+		local wall = Color3.fromRGB(52, 40, 88)
+		local dark = Color3.fromRGB(22, 18, 34)
+		local function add(props): Part
+			local p = part(props)
+			p.Parent = model
+			return p
 		end
-		local top = part({
-			Name = "Top",
-			Size = Vector3.new(3.5, 3, 19),
-			Position = pos + Vector3.new(0, 17.5, 0),
-			Color = color,
-			Material = Enum.Material.Neon,
-		})
-		top.Parent = ring
-		billboard(top, 4, label).TextColor3 = color
-		local film = part({
-			Name = "Film",
-			Size = Vector3.new(0.3, 15, 12),
-			Position = pos + Vector3.new(0, 8.5, 0),
-			Color = color,
-			Material = Enum.Material.ForceField,
-			Transparency = 0.2,
-			CanCollide = false,
-			CanQuery = false,
-		})
-		film.Parent = ring
+		local mid = pos.X + out * 8 -- the housing runs from 2 studs over the belt to 18 past its end
+		for _, z in { -9.5, 9.5 } do
+			add({ Name = "Wall", Size = Vector3.new(20, 14, 5), Position = Vector3.new(mid, 7, z), Color = wall, Material = Enum.Material.Metal })
+		end
+		add({ Name = "Roof", Size = Vector3.new(20, 6, 24), Position = Vector3.new(mid, 17, 0), Color = wall, Material = Enum.Material.Metal })
+		add({ Name = "Back", Size = Vector3.new(2, 14, 14), Position = Vector3.new(pos.X + out * 17, 7, 0), Color = dark, Material = Enum.Material.SmoothPlastic })
+		add({ Name = "TunnelFloor", Size = Vector3.new(18, 0.4, 14), Position = Vector3.new(pos.X + out * 9, 0.3, 0), Color = dark, Material = Enum.Material.SmoothPlastic })
+		-- Neon frame round the tunnel mouth, hazard stripes on the walls beside it.
+		local face = pos.X - out * 2.2
+		for _, z in { -7.3, 7.3 } do
+			add({ Name = "MouthTrim", Size = Vector3.new(0.6, 14, 0.8), Position = Vector3.new(face, 7, z), Color = color, Material = Enum.Material.Neon, CanCollide = false })
+		end
+		add({ Name = "MouthTrim", Size = Vector3.new(0.6, 0.8, 15.4), Position = Vector3.new(face, 14, 0), Color = color, Material = Enum.Material.Neon, CanCollide = false })
+		for _, z in { -10, 10 } do
+			for k = 0, 3 do
+				add({ Name = "Hazard", Size = Vector3.new(0.3, 1.2, 3), Position = Vector3.new(face, 1.2 + k * 2.4, z), Color = if k % 2 == 0 then Color3.fromRGB(255, 200, 40) else dark, Material = Enum.Material.SmoothPlastic, CanCollide = false })
+			end
+		end
+		-- A glowing curtain in the mouth: slimes pop out of it (or vanish into it).
+		local film = add({ Name = "Film", Size = Vector3.new(0.3, 12.4, 14), Position = Vector3.new(pos.X - out * 1.4, 7.8, 0), Color = color, Material = Enum.Material.ForceField, Transparency = 0.2, CanCollide = false, CanQuery = false })
 		film:SetAttribute("PulseColor", color)
 		local light = Instance.new("PointLight")
 		light.Color = color
 		light.Range = 30
 		light.Brightness = 3
 		light.Parent = film
-		local p = Instance.new("ParticleEmitter")
-		p.Texture = "rbxasset://textures/particles/sparkles_main.dds"
-		p.Color = ColorSequence.new(color)
-		p.LightEmission = 1
-		p.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1.2), NumberSequenceKeypoint.new(1, 0) })
-		p.Lifetime = NumberRange.new(1, 2)
-		p.Rate = 25
-		p.Speed = NumberRange.new(2, 6)
-		p.SpreadAngle = Vector2.new(180, 180)
-		p.Parent = film
-		ring.Parent = map
+		local sparks = Instance.new("ParticleEmitter")
+		sparks.Texture = "rbxasset://textures/particles/sparkles_main.dds"
+		sparks.Color = ColorSequence.new(color)
+		sparks.LightEmission = 1
+		sparks.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1.2), NumberSequenceKeypoint.new(1, 0) })
+		sparks.Lifetime = NumberRange.new(1, 2)
+		sparks.Rate = 25
+		sparks.Speed = NumberRange.new(2, 6)
+		sparks.SpreadAngle = Vector2.new(180, 180)
+		sparks.Parent = film
+		-- The sign on the roof edge.
+		local top = add({ Name = "Top", Size = Vector3.new(2.5, 3, 20), Position = Vector3.new(pos.X - out * 0.6, 21.5, 0), Color = color, Material = Enum.Material.Neon })
+		billboard(top, 4, label).TextColor3 = color
 		CollectionService:AddTag(top, "Pulse")
+		-- A chimney puffing coloured bubbles.
+		local chimney = add({ Name = "Chimney", Shape = Enum.PartType.Cylinder, Size = Vector3.new(10, 3.4, 3.4), CFrame = CFrame.new(pos.X + out * 15, 25, 7) * CFrame.Angles(0, 0, math.pi / 2), Color = dark, Material = Enum.Material.Metal })
+		local puff = Instance.new("Attachment")
+		puff.Position = Vector3.new(5, 0, 0) -- the cylinder's local X points up
+		puff.Parent = chimney
+		local smoke = Instance.new("ParticleEmitter")
+		smoke.Texture = "rbxasset://textures/particles/smoke_main.dds"
+		smoke.Color = ColorSequence.new(color)
+		smoke.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.4), NumberSequenceKeypoint.new(1, 1) })
+		smoke.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1.5), NumberSequenceKeypoint.new(1, 5) })
+		smoke.Lifetime = NumberRange.new(3, 5)
+		smoke.Rate = 6
+		smoke.Speed = NumberRange.new(3, 5)
+		smoke.EmissionDirection = Enum.NormalId.Right
+		smoke.SpreadAngle = Vector2.new(12, 12)
+		smoke.Parent = puff
+		if factory then
+			-- A glass tank of goo on the roof with a pipe down into the machine.
+			add({ Name = "Tank", Shape = Enum.PartType.Cylinder, Size = Vector3.new(9, 12, 12), CFrame = CFrame.new(pos.X + out * 8, 24.5, -3) * CFrame.Angles(0, 0, math.pi / 2), Color = color, Material = Enum.Material.Glass, Transparency = 0.45 })
+			add({ Name = "Goo", Shape = Enum.PartType.Cylinder, Size = Vector3.new(6, 10.6, 10.6), CFrame = CFrame.new(pos.X + out * 8, 23.1, -3) * CFrame.Angles(0, 0, math.pi / 2), Color = color, Material = Enum.Material.Neon, Transparency = 0.25, CanCollide = false })
+			for _, y in { 20.2, 29.2 } do
+				add({ Name = "TankRim", Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.8, 13, 13), CFrame = CFrame.new(pos.X + out * 8, y, -3) * CFrame.Angles(0, 0, math.pi / 2), Color = dark, Material = Enum.Material.Metal })
+			end
+		else
+			-- Teeth along the top of the mouth: this end eats the slimes nobody bought.
+			for k = -3, 3 do
+				add({ Name = "Tooth", Size = Vector3.new(0.8, 2.2, 1.4), Position = Vector3.new(face, 12.5, k * 2), Color = Color3.fromRGB(250, 250, 255), Material = Enum.Material.SmoothPlastic, CanCollide = false })
+			end
+		end
+		model.Parent = map
 	end
-	portal(MapBuilder.BeltStart, Color3.fromRGB(120, 255, 160), "SLIME DROP")
-	portal(MapBuilder.BeltEnd, Color3.fromRGB(255, 80, 160), "LAST CHANCE!")
+	machine(MapBuilder.BeltStart, -1, Color3.fromRGB(120, 255, 160), "SLIME FACTORY", true)
+	machine(MapBuilder.BeltEnd, 1, Color3.fromRGB(255, 80, 160), "LAST CHANCE!", false)
 end
 
 MapBuilder.DispenserPosition = Vector3.new(0, 0, 25) -- far enough from the belt that their prompts never overlap
@@ -829,16 +858,16 @@ local function decorate(map: Folder)
 	-- A rainbow arch over the middle of the belt, above the spawn.
 	local rainbow = { Color3.fromRGB(240, 90, 90), Color3.fromRGB(250, 160, 70), Color3.fromRGB(250, 220, 90), Color3.fromRGB(120, 210, 110), Color3.fromRGB(90, 160, 240), Color3.fromRGB(160, 110, 230) }
 	for band, color in rainbow do
-		local r = 34 - band * 1.6
-		for k = 0, 23 do
-			local a = k / 24 * math.pi
-			local a2 = (k + 1) / 24 * math.pi
+		local r = 48 - band * 1.6 -- wide enough to clear the Slime Dispenser and the spawn
+		for k = 0, 31 do
+			local a = k / 32 * math.pi
+			local a2 = (k + 1) / 32 * math.pi
 			local p1 = Vector3.new(0, math.sin(a) * r, math.cos(a) * r)
 			local p2 = Vector3.new(0, math.sin(a2) * r, math.cos(a2) * r)
 			part({ Name = "Rainbow", Size = Vector3.new(1.6, 1.6, (p2 - p1).Magnitude + 0.2), CFrame = CFrame.lookAt((p1 + p2) / 2, p2), Color = color, Material = Enum.Material.SmoothPlastic, CanCollide = false, CastShadow = false }).Parent = deco
 		end
 	end
-	for _, z in { -34, 34 } do
+	for _, z in { -42, 42 } do
 		for k = 1, 5 do
 			part({ Name = "RainbowCloud", Shape = Enum.PartType.Ball, Size = Vector3.one * (7 - k * 0.6), Position = Vector3.new((k - 3) * 3, 1.6 + (k % 2), z), Color = Color3.new(1, 1, 1), Material = Enum.Material.SmoothPlastic, CanCollide = false }).Parent = deco
 		end
