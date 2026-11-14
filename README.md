@@ -21,6 +21,8 @@ Buy slimes off the conveyor or roll the Slime Dispenser, they earn cash every se
   - Snow falls all event long, and the map gets snowmen, two big lit trees by the spawn, present piles and red, white and icy lights.
   - Code `WINTER` works only during the event. Winter shop rows (Start Snowfall 149 R$, Winter Pack 199 R$ with fixed contents) stay hidden until their IDs are in `Config.Products`.
   - Test in Studio with the debug command `holiday Winter` (`holiday calendar` to go back).
+- 🏃 Runaway slimes (`RunawayService`, `Config.Runaway`): every 5 minutes (2.5 on a server with 3 or fewer players) a wild slime hops around the street for 50 seconds and the first player to catch it keeps it for free. Gives quiet servers something to chase when there is nobody to rob. Debug command: `runaway`.
+- After a player's first rebirth the game asks once, with Roblox's own window, to add it to their favourites.
 - Shop offers (`Offers.luau`): a small card with a Buy button appears at the moment an item helps (a shield right after being robbed, a cash pack when short on cash, more pens when full). At most one every 2.5 minutes, never during the first-time guide, never an unprompted purchase window.
 - Shop: passes you own show OWNED, items without an ID yet are hidden. New: 🎁 Starter Pack (99 R$, one per player, fixed contents: Epic Toxic slime + 30 min 5x Luck + cash) and Mega Cash (999 R$). Create both as developer products in Creator Hub and paste the IDs into `Config.Products`.
 - Gear shop (cash): Slap Hand (free), Speed Coil, Gravity Coil, Slime Trap (Rebirth 1), Slime Taser (Rebirth 2). Slapping or zapping a thief knocks your slime loose and it bounces home.

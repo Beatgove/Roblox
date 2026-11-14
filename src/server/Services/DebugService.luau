@@ -45,6 +45,8 @@ function DebugService.Start(services)
 			services.LevelService.AddXP(player, n or 500)
 		elseif cmd == "event" then
 			services.EventService.Run(arg or "LavaStorm", 60)
+		elseif cmd == "runaway" then
+			services.RunawayService.Spawn()
 		elseif cmd == "holiday" then
 			services.HolidayService.Force(if arg == "calendar" then nil else arg)
 		elseif cmd == "fuse" then

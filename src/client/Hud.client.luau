@@ -1320,6 +1320,18 @@ Remotes.Fx.OnClientEvent:Connect(function(kind, d)
 	end
 end)
 
+-- After their first rebirth (a player who is clearly enjoying it) ask once, with Roblox's
+-- own window, whether they want the game in their favourites so they can find it again.
+Remotes.Fx.OnClientEvent:Connect(function(kind, d)
+	if kind == "rebirth" and typeof(d) == "table" and d.n == 1 then
+		task.delay(8, function()
+			pcall(function()
+				game:GetService("AvatarEditorService"):PromptSetFavorite(game.PlaceId, Enum.AvatarItemType.Asset, true)
+			end)
+		end)
+	end
+end)
+
 -- Shop offer card (Offers on the server): shown at the moment the item would help, with a
 -- Buy button and a close button. Never opens a purchase prompt on its own.
 local offerCard = new("Frame", {
@@ -1514,6 +1526,7 @@ local tips = {
 	"Buy slimes on the conveyor belt, or roll the 🎰 Slime Dispenser!",
 	"They earn cash every second. Step on your green pad to collect it.",
 	"Slimes grow over time, even while you're offline.",
+	"A wild slime runs loose on the street every few minutes. Catch it and it's yours for free!",
 	"Hold E on someone's slime to steal it, then run home!",
 	"Got 3 of the same slime? Hold R on one to MERGE them into a ★ slime!",
 	"Claim your 🎁 DAILY reward every day. Day 7 gives the exclusive Sunny slime!",

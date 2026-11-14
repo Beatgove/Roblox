@@ -32,6 +32,10 @@ Config.Products = {
 
 -- Shop suggestions (Offers.luau): a small card when a player needs something, like a
 -- shield right after being robbed. At most one every gapSeconds, the same one every repeatSeconds.
+-- Runaway slimes (RunawayService): a wild slime hops around the street and the first player
+-- to catch it keeps it. Comes more often on a quiet server, where there is nobody to rob.
+Config.Runaway = { every = 300, everyQuiet = 150, quietPlayers = 3, lifeSeconds = 50, speed = 15, holdSeconds = 0.5, luck = 1 }
+
 Config.Offers = { gapSeconds = 150, repeatSeconds = 600, showSeconds = 14 }
 
 -- Set true to pretend you own every game pass while testing in Studio.
