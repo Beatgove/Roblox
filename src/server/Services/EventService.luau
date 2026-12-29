@@ -24,6 +24,16 @@ function EventService.Run(key: string, seconds: number?, byName: string?)
 	Net.FxAll("event", { key = key })
 end
 
+-- Seconds left of a scheduled event (the Slime Storm, the New Year party), or 0. Nothing
+-- random or bought should cut one of those short.
+function EventService.ScheduledLeft(): number
+	local def = Config.Events[workspace:GetAttribute("Event") or ""]
+	if not def or not def.scheduled then
+		return 0
+	end
+	return math.max(0, (workspace:GetAttribute("EventUntil") or 0) - workspace:GetServerTimeNow())
+end
+
 function EventService.Start()
 	task.spawn(function()
 		while true do
@@ -32,8 +42,8 @@ function EventService.Start()
 			if (workspace:GetAttribute("AdminAbuseUntil") or 0) > workspace:GetServerTimeNow() then
 				continue
 			end
-			-- The weekly Slime Storm owns the sky while it runs.
-			if workspace:GetAttribute("Event") == "SlimeStorm" and (workspace:GetAttribute("EventUntil") or 0) > workspace:GetServerTimeNow() then
+			-- The Slime Storm and the New Year party own the sky while they run.
+			if EventService.ScheduledLeft() > 0 then
 				continue
 			end
 			-- During a holiday, every few events is the holiday's own (Config.Holidays).

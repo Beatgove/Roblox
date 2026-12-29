@@ -21,6 +21,11 @@ Buy slimes off the conveyor or roll the Slime Dispenser, they earn cash every se
   - Snow falls all event long, and the map gets snowmen, two big lit trees by the spawn, present piles and red, white and icy lights.
   - Code `WINTER` works only during the event. Winter shop rows (Start Snowfall 149 R$, Winter Pack 199 R$ with fixed contents) stay hidden until their IDs are in `Config.Products`.
   - Test in Studio with the debug command `holiday Winter` (`holiday calendar` to go back).
+- 🎆 New Year countdown (`NewYearService`, `Config.NewYear`): every Jan 1 the whole game parties at midnight in London, New York and Los Angeles (00:00, 05:00 and 08:00 UTC). It needs no yearly setup.
+  - A HUD chip counts down for the last two days, banners warn at 10, 5 and 1 minutes, and the last 10 seconds show in big numbers.
+  - The party is 10 minutes of fireworks, 3x luck, 2x cash, 🎉 Party Poppers in the street and the 🎆 Firework trait (x4). Everyone there at midnight gets cash and a lucky roll.
+  - Anyone who plays on Jan 1 (until it ends in Los Angeles) gets the exclusive Fizzy slime once. New players get it after the first-time guide, and with full pens it waits for a free one.
+  - Code `HAPPY2027` works from Dec 31 to Jan 7 (UTC). Debug command: `newyear`.
 - 🏃 Runaway slimes (`RunawayService`, `Config.Runaway`): every 5 minutes (2.5 on a server with 3 or fewer players) a wild slime hops around the street for 50 seconds and the first player to catch it keeps it for free. Gives quiet servers something to chase when there is nobody to rob. Debug command: `runaway`.
 - After a player's first rebirth the game asks once, with Roblox's own window, to add it to their favourites.
 - Conveyor: slimes come out of the 🏭 Slime Factory (a machine with a glowing tunnel, goo tank and chimney) at one end and the unsold ones vanish into the toothed Recycler ("LAST CHANCE!") at the other. The belt has metal slats, and the rainbow arch is wide enough to clear the Slime Dispenser.

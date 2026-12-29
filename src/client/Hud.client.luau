@@ -195,6 +195,7 @@ hc.arcadeChip, hc.arcadeLabel = chip(Color3.fromRGB(255, 120, 200))
 hc.towerChip, hc.towerLabel = chip(Color3.fromRGB(150, 120, 255))
 hc.stormChip, hc.stormLabel = chip(Color3.fromRGB(110, 90, 220))
 hc.abuseChip, hc.abuseLabel = chip(Color3.fromRGB(230, 60, 60))
+hc.newYearChip, hc.newYearLabel = chip(Color3.fromRGB(235, 170, 40))
 local holidayChip, holidayLabel = chip(Color3.fromRGB(255, 130, 30))
 
 -- ===== Banner (Slime Rain) =====
@@ -309,6 +310,9 @@ local function ownsPass(key: string): boolean
 	return false
 end
 
+-- Regional pricing: item id -> what Roblox will actually charge this player.
+local realPrice: { [number]: number } = {}
+
 local function promptBuy(item, isPass: boolean)
 	if isPass then
 		MarketplaceService:PromptGamePassPurchase(player, item.id)
@@ -347,6 +351,7 @@ local function shopRow(order: number, item, isPass: boolean): Frame?
 	task.spawn(function()
 		local ok, info = pcall(MarketplaceService.GetProductInfo, MarketplaceService, item.id, if isPass then Enum.InfoType.GamePass else Enum.InfoType.Product)
 		if ok and info and typeof(info.PriceInRobux) == "number" then
+			realPrice[item.id] = info.PriceInRobux
 			price = "R$ " .. info.PriceInRobux
 			refresh()
 		end
@@ -1370,7 +1375,7 @@ Remotes.Fx.OnClientEvent:Connect(function(kind, d)
 	offerIsPass = d.pass == true
 	offerReason.Text = d.reason
 	offerName.Text = item.name
-	offerBuy.Text = "BUY  R$ " .. item.price
+	offerBuy.Text = "BUY  R$ " .. (realPrice[item.id] or item.price)
 	offerCard.Visible = true
 	offerScale.Scale = 0.6
 	TweenService:Create(offerScale, TweenInfo.new(0.25, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 }):Play()
@@ -1406,6 +1411,12 @@ task.spawn(function()
 		hc.stormChip.Visible = stormIn > 0 and event ~= "SlimeStorm"
 		if stormIn > 0 then
 			hc.stormLabel.Text = "⛈️ STORM in " .. (if stormIn >= 86400 then string.format("%dd %dh", stormIn // 86400, (stormIn % 86400) // 3600) else Util.Duration(stormIn))
+		end
+		-- New Year: a countdown over the last two days.
+		local newYearIn = (workspace:GetAttribute("NextNewYear") or 0) - nowT
+		hc.newYearChip.Visible = newYearIn > 0 and newYearIn < 2 * 86400
+		if hc.newYearChip.Visible then
+			hc.newYearLabel.Text = "🎆 " .. (workspace:GetAttribute("NewYearCity") or "") .. " " .. Util.Duration(newYearIn)
 		end
 		-- Admin Abuse: live while it runs, a countdown once it's less than a day away.
 		local abuseLeft = (workspace:GetAttribute("AdminAbuseUntil") or 0) - nowT

@@ -60,6 +60,7 @@ local function defaultData()
 		quests = { day = -1, list = {}, bonus = false }, -- today's daily quests
 		settings = {}, -- ⚙️ menu choices (see Config.DefaultSettings), filled in by SettingsService
 		askedFavorite = false, -- true once we've shown the favourite prompt
+		newYear = {}, -- New Year slime (by year) and midnight bonuses (by start time) already given
 		receipts = {}, -- PurchaseId -> true (recent, for idempotent ProcessReceipt)
 		receiptOrder = {},
 	}

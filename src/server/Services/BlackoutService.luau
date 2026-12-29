@@ -8,6 +8,7 @@ local Config = require(game.ReplicatedStorage.Shared.Config)
 local PlotService = require(script.Parent.PlotService)
 local StealService = require(script.Parent.StealService)
 local Net = require(script.Parent.Net)
+local EventService = require(script.Parent.EventService)
 
 local BlackoutService = {}
 
@@ -165,9 +166,9 @@ function BlackoutService.Start()
 	task.spawn(function()
 		task.wait(B.firstDelay)
 		while true do
-			-- Never at the same time as the King Slime or the Slime Storm.
+			-- Never at the same time as the King Slime, the Slime Storm or the New Year party.
 			while (workspace:GetAttribute("KingUntil") or 0) > workspace:GetServerTimeNow()
-				or (workspace:GetAttribute("Event") == "SlimeStorm" and (workspace:GetAttribute("EventUntil") or 0) > workspace:GetServerTimeNow()) do
+				or EventService.ScheduledLeft() > 0 do
 				task.wait(10)
 			end
 			run()

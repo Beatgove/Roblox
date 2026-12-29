@@ -961,6 +961,68 @@ task.spawn(function()
 	end
 end)
 
+-- ===== New Year =====
+-- The last ten seconds in big numbers, then fireworks for as long as the party runs.
+handlers.newYearCountdown = function(d)
+	for n = 10, 1, -1 do
+		task.delay(d.at - n - workspace:GetServerTimeNow(), function()
+			if d.at - n - workspace:GetServerTimeNow() < -0.9 then
+				return -- joined or lagged past this second
+			end
+			announce(tostring(n), CONFETTI[n % #CONFETTI + 1], "🎆 " .. d.year .. " in " .. d.city, nil, 0.8)
+			sound("Ping", 0.8 + (10 - n) * 0.06, 0.8)
+		end)
+	end
+end
+handlers.newYear = function(d)
+	announce("HAPPY NEW YEAR!", Color3.fromRGB(255, 220, 90), "🎆 " .. d.year .. " in " .. d.city .. " · 3x luck and 2x cash", nil, 5)
+	flash(Color3.fromRGB(255, 240, 200), 0.7, 1)
+	confetti(140)
+end
+do
+	local function firework()
+		local cam = camera.CFrame
+		local flat = Vector3.new(cam.LookVector.X, 0, cam.LookVector.Z)
+		flat = if flat.Magnitude > 0.05 then flat.Unit else Vector3.new(0, 0, -1)
+		local side = Vector3.new(-flat.Z, 0, flat.X)
+		local ground = Vector3.new(cam.Position.X, 0, cam.Position.Z) + flat * math.random(70, 140) + side * math.random(-80, 80)
+		local top = ground + Vector3.new(0, math.random(60, 100), 0)
+		local color = CONFETTI[math.random(1, #CONFETTI)]
+		local rocket = Instance.new("Part")
+		rocket.Shape = Enum.PartType.Ball
+		rocket.Anchored = true
+		rocket.CanCollide = false
+		rocket.CanQuery = false
+		rocket.CanTouch = false
+		rocket.Material = Enum.Material.Neon
+		rocket.Color = color
+		rocket.Size = Vector3.one * 1.2
+		rocket.Position = ground
+		rocket.Parent = fxFolder
+		TweenService:Create(rocket, TweenInfo.new(1.1, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Position = top }):Play()
+		Debris:AddItem(rocket, 1.1)
+		task.delay(1.1, function()
+			burst(top, color, 90, { speed = 30, size = 2.4, life = 1.3, gravity = -8 })
+			burst(top, Color3.new(1, 1, 1), 30, { speed = 14, size = 1.6, life = 0.9, gravity = -8 })
+			sound("Snap", 0.5 + math.random() * 0.2, 0.25)
+		end)
+	end
+	task.spawn(function()
+		while true do
+			local on = workspace:GetAttribute("Event") == "NewYear" and (workspace:GetAttribute("EventUntil") or 0) > workspace:GetServerTimeNow()
+			if on then
+				-- A big opening minute, then a calmer show.
+				local opening = workspace:GetServerTimeNow() - (workspace:GetAttribute("EventStart") or 0) < 60
+				firework()
+				local gap = if opening then 0.35 else 1.2
+				task.wait(if player:GetAttribute("OptLowFx") then gap * 3 else gap + math.random() * 0.4)
+			else
+				task.wait(1)
+			end
+		end
+	end)
+end
+
 -- ===== Slime Storm =====
 -- Rain falls around the camera and lightning flashes the sky while the weekly Storm runs.
 handlers.stormStart = function()

@@ -46,6 +46,7 @@ local BossService = require(Services.BossService)
 local SlimeVoices = require(Services.SlimeVoices)
 local HolidayService = require(Services.HolidayService)
 local RunawayService = require(Services.RunawayService)
+local NewYearService = require(Services.NewYearService)
 local SettingsService = require(Services.SettingsService)
 
 local plots = MapBuilder.Build()
@@ -85,6 +86,7 @@ BossService.Start()
 SlimeVoices.Start()
 HolidayService.Start()
 RunawayService.Start()
+NewYearService.Start()
 SettingsService.Start()
 require(Services.AdminService).Start({
 	EventService = EventService,
@@ -112,6 +114,7 @@ require(Services.DebugService).Start({
 	SeasonService = SeasonService,
 	HolidayService = HolidayService,
 	RunawayService = RunawayService,
+	NewYearService = NewYearService,
 })
 
 local function makeLeaderstats(player: Player)
