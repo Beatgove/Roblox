@@ -91,6 +91,8 @@ Config.Events = {
 	LuckyHour = { title = "🍀 LUCKY HOUR", desc = "3x luck on the belt and Dispenser!", luck = 3, tint = Color3.fromRGB(200, 255, 210) },
 	-- Weekly, on a fixed schedule on every server at once (see Config.Storm). Never rolled randomly.
 	SlimeStorm = { title = "⛈️ SLIME STORM", desc = "Storm-only slimes, 3x luck, 2x cash and ⚡ Charged strikes!", luck = 3, incomeMult = 2, tint = Color3.fromRGB(190, 170, 255), scheduled = true },
+	-- At midnight on New Year (see Config.NewYear). Never rolled randomly.
+	NewYear = { title = "🎆 NEW YEAR PARTY", desc = "3x luck, 2x cash and 🎆 Firework slimes (x4 cash)!", luck = 3, incomeMult = 2, tint = Color3.fromRGB(255, 235, 200), scheduled = true },
 	-- Holiday events only roll while their holiday is on (see Config.Holidays).
 	Snowfall = { title = "⛄ SNOWFALL", desc = "Winter slimes everywhere, 2x luck and ⛄ Frozen slimes (x4 cash)!", luck = 2, tint = Color3.fromRGB(205, 230, 255), holiday = "Winter" },
 }
@@ -115,6 +117,18 @@ Config.Holidays = {
 		pick = 0.3, -- chance a roll picks a holiday slime when its rarity has one
 		eventPick = 0.6, -- the same chance during the holiday's own event
 	},
+}
+
+-- New Year countdown (NewYearService): a party every Jan 1 at midnight in each of these
+-- places. hour = UTC hour of that midnight, in order. Everyone in the server at midnight gets
+-- midnightReward, and anyone who plays in the first slimeHours of Jan 1 (UTC) gets the slime.
+Config.NewYear = {
+	midnights = { { hour = 0, city = "LONDON" }, { hour = 5, city = "NEW YORK" }, { hour = 8, city = "LOS ANGELES" } },
+	minutes = 10,
+	warnMinutes = { 10, 5, 1 },
+	slime = "Fizzy",
+	slimeHours = 32, -- until Jan 1 is over in Los Angeles
+	midnightReward = { cashSeconds = 120, cashMin = 2500, freeRoll = true, rollLuck = 3 },
 }
 
 -- The weekly Slime Storm: a big live event at fixed UTC times, so every server gets it at
@@ -156,6 +170,7 @@ Config.EventDrops = {
 		LuckyHour = { name = "Clover Box", icon = "🍀", color = Color3.fromRGB(90, 230, 110), material = "Grass", reward = { luckMinutes = 3 } },
 		SlimeStorm = { name = "Storm Crate", icon = "⛈️", color = Color3.fromRGB(150, 140, 255), material = "Neon", reward = { cashSeconds = 45, cashMin = 300, luckMinutes = 2 } },
 		Snowfall = { name = "Winter Gift", icon = "🎁", color = Color3.fromRGB(230, 50, 60), material = "SmoothPlastic", reward = { cashSeconds = 30, cashMin = 200, snacks = 1 } },
+		NewYear = { name = "Party Popper", icon = "🎉", color = Color3.fromRGB(255, 200, 70), material = "Neon", reward = { cashSeconds = 40, cashMin = 250, snacks = 1 } },
 		Blackout = { name = "Glow Orb", icon = "🍄", color = Color3.fromRGB(110, 255, 150), material = "Neon", reward = { snackKey = "Glowcap" } },
 	},
 	-- Odds inside a Lucky Box (shown on pickup in the notification).
@@ -186,6 +201,7 @@ Config.Traits = {
 	Sugar = { icon = "🍬", mult = 3, chance = 0.08, event = "CandyParty", color = Color3.fromRGB(255, 150, 210) },
 	Rich = { icon = "💵", mult = 2, chance = 0.1, event = "CashFrenzy", color = Color3.fromRGB(120, 255, 140) },
 	Clover = { icon = "🍀", mult = 2.5, chance = 0.08, event = "LuckyHour", color = Color3.fromRGB(90, 230, 110) },
+	Firework = { icon = "🎆", mult = 4, chance = 0.1, event = "NewYear", color = Color3.fromRGB(255, 190, 90) },
 	Charged = { icon = "⚡", mult = 5, chance = 0.1, event = "SlimeStorm", color = Color3.fromRGB(150, 200, 255) },
 }
 -- While an event runs, every StrikeEverySeconds each pen slime has StrikeChance to get that event's trait.
@@ -652,6 +668,7 @@ Config.EventMusic = {
 	LuckyHour = { id = "rbxassetid://1838577804", name = "Irish Dance" },
 	SlimeStorm = { id = "rbxassetid://1847041997", name = "Drowning 3" },
 	Blackout = { id = "rbxassetid://1847313950", name = "Spooky Kooky" },
+	NewYear = { id = "rbxassetid://1836420164", name = "Celebration Time" },
 	SlimeRain = { id = "rbxassetid://1836420164", name = "Celebration Time" },
 	King = { id = "rbxassetid://9045156325", name = "Fire In The Sky" },
 }
@@ -736,6 +753,7 @@ Config.Slimes = {
 	{ id = "Glitch", name = "Glitchini Errorrino", rarity = "Secret", price = 3000000000, income = 11000000, color = Color3.fromRGB(0, 255, 120), size = 5.8, aura = Color3.fromRGB(0, 255, 120), extra = { "antenna", "spikes" } },
 
 	{ id = "Codey", name = "Codeyno Bippity", rarity = "Exclusive", price = 1500, income = 40, color = Color3.fromRGB(0, 230, 230), size = 3.2, extra = { "antenna", "bow" } },
+	{ id = "Fizzy", name = "Spumantino Fizzolini", rarity = "Exclusive", price = 2000, income = 40, color = Color3.fromRGB(255, 215, 130), size = 3.4, aura = Color3.fromRGB(255, 200, 90), extra = { "bow", "crown" } },
 	{ id = "Sunny", name = "Solino Sunnissimo", rarity = "Exclusive", price = 20000, income = 400, color = Color3.fromRGB(255, 230, 80), size = 3.5, extra = { "halo", "ears" } },
 	{ id = "Starling", name = "Stellina Twinkolina", rarity = "Exclusive", price = 40000, income = 800, color = Color3.fromRGB(120, 170, 255), size = 3.7, extra = { "halo", "angelwings" } },
 	{ id = "PumpkinKing", name = "Re Zuccone Pumpkinissimo", rarity = "Exclusive", price = 50000, income = 900, color = Color3.fromRGB(255, 120, 0), size = 3.8, extra = { "crown", "leaf" } },

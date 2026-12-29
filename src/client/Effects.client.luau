@@ -197,9 +197,14 @@ subText.Parent = screen
 local subScale = subText:FindFirstChildOfClass("UIScale")
 
 local textToken = 0
+local textFades: { Tween } = {}
 local function announce(main: string, color: Color3, sub: string?, subColor: Color3?, hold: number?)
 	textToken += 1
 	local token = textToken
+	-- A fade still running from the last message would hide this one too.
+	for _, fade in textFades do
+		fade:Cancel()
+	end
 	bigText.Text = main
 	bigText.TextColor3 = color
 	bigText.TextTransparency = 0
@@ -218,8 +223,13 @@ local function announce(main: string, color: Color3, sub: string?, subColor: Col
 		if token ~= textToken then
 			return
 		end
-		TweenService:Create(bigText, TweenInfo.new(0.4), { TextTransparency = 1, TextStrokeTransparency = 1 }):Play()
-		TweenService:Create(subText, TweenInfo.new(0.4), { TextTransparency = 1, TextStrokeTransparency = 1 }):Play()
+		textFades = {
+			TweenService:Create(bigText, TweenInfo.new(0.4), { TextTransparency = 1, TextStrokeTransparency = 1 }),
+			TweenService:Create(subText, TweenInfo.new(0.4), { TextTransparency = 1, TextStrokeTransparency = 1 }),
+		}
+		for _, fade in textFades do
+			fade:Play()
+		end
 	end)
 end
 
@@ -960,6 +970,69 @@ task.spawn(function()
 		end
 	end
 end)
+
+-- ===== New Year =====
+-- The last ten seconds in big numbers, then fireworks for as long as the party runs.
+handlers.newYearCountdown = function(d)
+	for n = 10, 1, -1 do
+		task.delay(d.at - n - workspace:GetServerTimeNow(), function()
+			if d.at - n - workspace:GetServerTimeNow() < -0.9 then
+				return -- joined or lagged past this second
+			end
+			announce(tostring(n), CONFETTI[n % #CONFETTI + 1], "🎆 " .. d.year .. " in " .. d.city, nil, 1.1)
+			sound("Ping", 0.8 + (10 - n) * 0.06, 0.8)
+		end)
+	end
+end
+handlers.newYear = function(d)
+	announce("HAPPY NEW YEAR!", Color3.fromRGB(255, 220, 90), "🎆 " .. d.year .. " in " .. d.city .. " · 3x luck and 2x cash", nil, 5)
+	flash(Color3.fromRGB(255, 240, 200), 0.7, 1)
+	confetti(140)
+end
+do
+	local function firework()
+		local cam = camera.CFrame
+		local flat = Vector3.new(cam.LookVector.X, 0, cam.LookVector.Z)
+		flat = if flat.Magnitude > 0.05 then flat.Unit else Vector3.new(0, 0, -1)
+		local side = Vector3.new(-flat.Z, 0, flat.X)
+		-- Far and low enough to be on screen with the camera behind the player, looking down a bit.
+		local ground = Vector3.new(cam.Position.X, 0, cam.Position.Z) + flat * math.random(140, 230) + side * math.random(-110, 110)
+		local top = ground + Vector3.new(0, math.random(45, 80), 0)
+		local color = CONFETTI[math.random(1, #CONFETTI)]
+		local rocket = Instance.new("Part")
+		rocket.Shape = Enum.PartType.Ball
+		rocket.Anchored = true
+		rocket.CanCollide = false
+		rocket.CanQuery = false
+		rocket.CanTouch = false
+		rocket.Material = Enum.Material.Neon
+		rocket.Color = color
+		rocket.Size = Vector3.one * 1.8
+		rocket.Position = ground
+		rocket.Parent = fxFolder
+		TweenService:Create(rocket, TweenInfo.new(1.1, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Position = top }):Play()
+		Debris:AddItem(rocket, 1.1)
+		task.delay(1.1, function()
+			burst(top, color, 90, { speed = 42, size = 4.5, life = 1.4, gravity = -8 })
+			burst(top, Color3.new(1, 1, 1), 30, { speed = 18, size = 3, life = 1, gravity = -8 })
+			sound("Snap", 0.5 + math.random() * 0.2, 0.25)
+		end)
+	end
+	task.spawn(function()
+		while true do
+			local on = workspace:GetAttribute("Event") == "NewYear" and (workspace:GetAttribute("EventUntil") or 0) > workspace:GetServerTimeNow()
+			if on then
+				-- A big opening minute, then a calmer show.
+				local opening = workspace:GetServerTimeNow() - (workspace:GetAttribute("EventStart") or 0) < 60
+				firework()
+				local gap = if opening then 0.35 else 1.2
+				task.wait(if player:GetAttribute("OptLowFx") then gap * 3 else gap + math.random() * 0.4)
+			else
+				task.wait(1)
+			end
+		end
+	end)
+end
 
 -- ===== Slime Storm =====
 -- Rain falls around the camera and lightning flashes the sky while the weekly Storm runs.

@@ -195,6 +195,7 @@ hc.arcadeChip, hc.arcadeLabel = chip(Color3.fromRGB(255, 120, 200))
 hc.towerChip, hc.towerLabel = chip(Color3.fromRGB(150, 120, 255))
 hc.stormChip, hc.stormLabel = chip(Color3.fromRGB(110, 90, 220))
 hc.abuseChip, hc.abuseLabel = chip(Color3.fromRGB(230, 60, 60))
+hc.newYearChip, hc.newYearLabel = chip(Color3.fromRGB(235, 170, 40))
 local holidayChip, holidayLabel = chip(Color3.fromRGB(255, 130, 30))
 
 -- ===== Banner (Slime Rain) =====
@@ -309,6 +310,9 @@ local function ownsPass(key: string): boolean
 	return false
 end
 
+-- Regional pricing: item id -> what Roblox will actually charge this player.
+local realPrice: { [number]: number } = {}
+
 local function promptBuy(item, isPass: boolean)
 	if isPass then
 		MarketplaceService:PromptGamePassPurchase(player, item.id)
@@ -347,6 +351,7 @@ local function shopRow(order: number, item, isPass: boolean): Frame?
 	task.spawn(function()
 		local ok, info = pcall(MarketplaceService.GetProductInfo, MarketplaceService, item.id, if isPass then Enum.InfoType.GamePass else Enum.InfoType.Product)
 		if ok and info and typeof(info.PriceInRobux) == "number" then
+			realPrice[item.id] = info.PriceInRobux
 			price = "R$ " .. info.PriceInRobux
 			refresh()
 		end
@@ -1019,17 +1024,25 @@ end)
 
 -- ===== Side buttons =====
 local side = new("Frame", {
-	AnchorPoint = Vector2.new(0, 0.5),
-	Position = UDim2.new(0, 10, 0.5, 0),
+	Position = UDim2.fromOffset(10, 8),
 	Size = UDim2.fromOffset(208, 494),
 	BackgroundTransparency = 1,
 	Parent = gui,
 }, { new("UIGridLayout", { CellSize = UDim2.fromOffset(100, 56), CellPadding = UDim2.fromOffset(8, 8), SortOrder = Enum.SortOrder.LayoutOrder }) })
--- Shrink the side buttons on short screens so they never hit Roblox's top-left menu.
+-- Roblox's chat window opens in the top-left corner, right over these buttons, and swallows
+-- every click on them. So the buttons take the top-left and the chat goes to the bottom-left.
+task.spawn(function()
+	local chat = game:GetService("TextChatService"):WaitForChild("ChatWindowConfiguration", 20)
+	if chat and chat:IsA("ChatWindowConfiguration") then
+		chat.VerticalAlignment = Enum.VerticalAlignment.Bottom
+		chat.HeightScale = 0.6
+	end
+end)
+-- Shrink the side buttons on short screens so the full list stays clear of the chat.
 local sideScale = new("UIScale", { Parent = side })
 local function fitSide()
 	local h = workspace.CurrentCamera.ViewportSize.Y
-	sideScale.Scale = math.clamp((h - 150) / 494, 0.5, 0.75)
+	sideScale.Scale = math.clamp((h - 300) / 494, 0.5, 0.75)
 end
 workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(fitSide)
 fitSide()
@@ -1334,54 +1347,56 @@ end)
 
 -- Shop offer card (Offers on the server): shown at the moment the item would help, with a
 -- Buy button and a close button. Never opens a purchase prompt on its own.
-local offerCard = new("Frame", {
-	AnchorPoint = Vector2.new(1, 0.5),
-	Position = UDim2.new(1, -12, 0.42, 0),
-	Size = UDim2.fromOffset(230, 132),
-	BackgroundColor3 = COLORS.panel,
-	Visible = false,
-	ZIndex = 8,
-	Parent = gui,
-}, { corner(14), stroke(COLORS.gold, 3) })
-local offerScale = new("UIScale", { Parent = offerCard })
-local offerReason = text({ Size = UDim2.new(1, -50, 0, 34), Position = UDim2.fromOffset(10, 6), TextXAlignment = Enum.TextXAlignment.Left, TextWrapped = true, TextColor3 = COLORS.gold, ZIndex = 9, Parent = offerCard })
-local offerName = text({ Size = UDim2.new(1, -20, 0, 22), Position = UDim2.fromOffset(10, 42), TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 9, Parent = offerCard })
-local offerItem: any = nil
-local offerIsPass = false
-local offerShown = 0
-button({ Size = UDim2.fromOffset(30, 30), Position = UDim2.new(1, -36, 0, 6), BackgroundColor3 = COLORS.bad, Text = "X", ZIndex = 9, Parent = offerCard }, function()
-	offerCard.Visible = false
-end)
-local offerBuy = button({ Size = UDim2.new(1, -20, 0, 44), Position = UDim2.new(0, 10, 1, -54), BackgroundColor3 = COLORS.accent, Text = "BUY", ZIndex = 9, Parent = offerCard }, function()
-	offerCard.Visible = false
-	if offerItem then
-		promptBuy(offerItem, offerIsPass)
-	end
-end)
-Remotes.Fx.OnClientEvent:Connect(function(kind, d)
-	if kind ~= "offer" then
-		return
-	end
-	local item = if d.pass then Config.GamePasses[d.key] else Config.Products[d.key]
-	if not item or item.id == 0 or (d.pass and ownsPass(d.key)) then
-		return
-	end
-	offerItem = item
-	offerIsPass = d.pass == true
-	offerReason.Text = d.reason
-	offerName.Text = item.name
-	offerBuy.Text = "BUY  R$ " .. item.price
-	offerCard.Visible = true
-	offerScale.Scale = 0.6
-	TweenService:Create(offerScale, TweenInfo.new(0.25, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 }):Play()
-	offerShown += 1
-	local mine = offerShown
-	task.delay(Config.Offers.showSeconds, function()
-		if offerShown == mine then
-			offerCard.Visible = false
+do
+	local offerCard = new("Frame", {
+		AnchorPoint = Vector2.new(1, 0.5),
+		Position = UDim2.new(1, -12, 0.42, 0),
+		Size = UDim2.fromOffset(230, 132),
+		BackgroundColor3 = COLORS.panel,
+		Visible = false,
+		ZIndex = 8,
+		Parent = gui,
+	}, { corner(14), stroke(COLORS.gold, 3) })
+	local offerScale = new("UIScale", { Parent = offerCard })
+	local offerReason = text({ Size = UDim2.new(1, -50, 0, 34), Position = UDim2.fromOffset(10, 6), TextXAlignment = Enum.TextXAlignment.Left, TextWrapped = true, TextColor3 = COLORS.gold, ZIndex = 9, Parent = offerCard })
+	local offerName = text({ Size = UDim2.new(1, -20, 0, 22), Position = UDim2.fromOffset(10, 42), TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 9, Parent = offerCard })
+	local offerItem: any = nil
+	local offerIsPass = false
+	local offerShown = 0
+	button({ Size = UDim2.fromOffset(30, 30), Position = UDim2.new(1, -36, 0, 6), BackgroundColor3 = COLORS.bad, Text = "X", ZIndex = 9, Parent = offerCard }, function()
+		offerCard.Visible = false
+	end)
+	local offerBuy = button({ Size = UDim2.new(1, -20, 0, 44), Position = UDim2.new(0, 10, 1, -54), BackgroundColor3 = COLORS.accent, Text = "BUY", ZIndex = 9, Parent = offerCard }, function()
+		offerCard.Visible = false
+		if offerItem then
+			promptBuy(offerItem, offerIsPass)
 		end
 	end)
-end)
+	Remotes.Fx.OnClientEvent:Connect(function(kind, d)
+		if kind ~= "offer" then
+			return
+		end
+		local item = if d.pass then Config.GamePasses[d.key] else Config.Products[d.key]
+		if not item or item.id == 0 or (d.pass and ownsPass(d.key)) then
+			return
+		end
+		offerItem = item
+		offerIsPass = d.pass == true
+		offerReason.Text = d.reason
+		offerName.Text = item.name
+		offerBuy.Text = "BUY  R$ " .. (realPrice[item.id] or item.price)
+		offerCard.Visible = true
+		offerScale.Scale = 0.6
+		TweenService:Create(offerScale, TweenInfo.new(0.25, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 }):Play()
+		offerShown += 1
+		local mine = offerShown
+		task.delay(Config.Offers.showSeconds, function()
+			if offerShown == mine then
+				offerCard.Visible = false
+			end
+		end)
+	end)
+end
 
 local rainEndsAt = 0
 local rainMsg = ""
@@ -1406,6 +1421,12 @@ task.spawn(function()
 		hc.stormChip.Visible = stormIn > 0 and event ~= "SlimeStorm"
 		if stormIn > 0 then
 			hc.stormLabel.Text = "⛈️ STORM in " .. (if stormIn >= 86400 then string.format("%dd %dh", stormIn // 86400, (stormIn % 86400) // 3600) else Util.Duration(stormIn))
+		end
+		-- New Year: a countdown over the last two days.
+		local newYearIn = (workspace:GetAttribute("NextNewYear") or 0) - nowT
+		hc.newYearChip.Visible = newYearIn > 0 and newYearIn < 2 * 86400
+		if hc.newYearChip.Visible then
+			hc.newYearLabel.Text = "🎆 " .. (workspace:GetAttribute("NewYearCity") or "") .. " " .. Util.Duration(newYearIn)
 		end
 		-- Admin Abuse: live while it runs, a countdown once it's less than a day away.
 		local abuseLeft = (workspace:GetAttribute("AdminAbuseUntil") or 0) - nowT
@@ -1567,7 +1588,8 @@ task.spawn(function()
 	end
 end)
 
-do
+-- In a function, not a do block: this script is close to Luau's limit of 200 locals per function.
+task.spawn(function()
 	-- ===== First-time guide: pinned goal + an arrow to the spot =====
 	local goal = new("Frame", {
 		AnchorPoint = Vector2.new(0.5, 1),
@@ -1643,5 +1665,5 @@ do
 		-- Hide the trail once you're standing on the spot.
 		beam.Enabled = root ~= nil and ((root :: BasePart).Position - marker.Position).Magnitude > 8
 	end)
-end
+end)
 

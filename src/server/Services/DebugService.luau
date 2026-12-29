@@ -1,6 +1,6 @@
 -- Studio-only test hooks. In a Play test, run from the command bar (Server view):
 --   game.ServerStorage.Debug:Invoke("king")
--- Commands: king | cash N | rebirth N | xp N | event Key | fuse | bounty N | gift | slimes N | move I,Pen | slime Id | snacks N | feed Slot | blackout | relic [Key] | arcade | tower | drop EventKey | route X,Z | walk Id,X | holiday Key|off|calendar | knock
+-- Commands: king | cash N | rebirth N | xp N | event Key | fuse | bounty N | gift | slimes N | move I,Pen | slime Id | snacks N | feed Slot | blackout | relic [Key] | arcade | tower | drop EventKey | route X,Z | walk Id,X | holiday Key|off|calendar | newyear [seconds] | knock
 -- Never exists in live servers.
 
 local Players = game:GetService("Players")
@@ -47,6 +47,8 @@ function DebugService.Start(services)
 			services.EventService.Run(arg or "LavaStorm", 60)
 		elseif cmd == "runaway" then
 			services.RunawayService.Spawn()
+		elseif cmd == "newyear" then
+			services.NewYearService.RunNow(n)
 		elseif cmd == "holiday" then
 			services.HolidayService.Force(if arg == "calendar" then nil else arg)
 		elseif cmd == "fuse" then

@@ -21,6 +21,11 @@ Buy slimes off the conveyor or roll the Slime Dispenser, they earn cash every se
   - Snow falls all event long, and the map gets snowmen, two big lit trees by the spawn, present piles and red, white and icy lights.
   - Code `WINTER` works only during the event. Winter shop rows (Start Snowfall 149 R$, Winter Pack 199 R$ with fixed contents) stay hidden until their IDs are in `Config.Products`.
   - Test in Studio with the debug command `holiday Winter` (`holiday calendar` to go back).
+- 🎆 New Year countdown (`NewYearService`, `Config.NewYear`): every Jan 1 the whole game parties at midnight in London, New York and Los Angeles (00:00, 05:00 and 08:00 UTC). It needs no yearly setup.
+  - A HUD chip counts down for the last two days, banners warn at 10, 5 and 1 minutes, and the last 10 seconds show in big numbers.
+  - The party is 10 minutes of fireworks, 3x luck, 2x cash, 🎉 Party Poppers in the street and the 🎆 Firework trait (x4). Everyone there at midnight gets cash and a lucky roll (new players under the Rookie Shield get just the roll).
+  - Anyone who plays on Jan 1 (until it ends in Los Angeles) gets the exclusive Fizzy slime once. New players get it after the first-time guide, and with full pens it waits for a free one.
+  - Code `HAPPY2027` works from Dec 31 to Jan 7 (UTC). Debug command: `newyear`.
 - 🏃 Runaway slimes (`RunawayService`, `Config.Runaway`): every 5 minutes (2.5 on a server with 3 or fewer players) a wild slime hops around the street for 50 seconds and the first player to catch it keeps it for free. Gives quiet servers something to chase when there is nobody to rob. Debug command: `runaway`.
 - After a player's first rebirth the game asks once, with Roblox's own window, to add it to their favourites.
 - Conveyor: slimes come out of the 🏭 Slime Factory (a machine with a glowing tunnel, goo tank and chimney) at one end and the unsold ones vanish into the toothed Recycler ("LAST CHANCE!") at the other. The belt has metal slats, and the rainbow arch is wide enough to clear the Slime Dispenser.
@@ -59,7 +64,7 @@ Buy slimes off the conveyor or roll the Slime Dispenser, they earn cash every se
 - Pens: 6 to start and +1 every rebirth, up to 16, split evenly: 8 on the ground floor and 8 on the second floor, which arrives at rebirth 4 (`Config.SecondFloorRebirth`). Each rebirth adds +100% income for good (x2, x3, x4...).
 - Move slimes: press T on one of your slimes to pick it up, then T on a free pen to move it there, or on another slime to swap them.
 - Rebirth prizes (Config.RebirthRewards): every rebirth grants a prize straight away, rising from a lucky roll to Legendary, Mythic and Divine slimes, and adds +10 s lock time.
-- Clean HUD: a small cash bar and chips, the guide card near the bottom, and five main side buttons. ➕ MORE opens the rest and shows a badge when a hidden one needs you.
+- Clean HUD: a small cash bar and chips, the guide card near the bottom, and five main side buttons in the top-left. Roblox's chat window is moved to the bottom-left, because in its normal spot it covers those buttons and blocks clicks. ➕ MORE opens the rest and shows a badge when a hidden one needs you.
 - Scenery: cobblestone paths to every base door, sidewalks along the belt, two slime fountains with benches, giant mushrooms, pine trees and rocks behind the bases, and rolling hills round the edge. Also a rainbow arch over the spawn, bunting across the street, picket fences, flower meadows, street benches, floating islands with waterfalls and hot air balloons.
 - 🥊 Slap Shop (next to the belt): a market stall with a slime shopkeeper and every slap on display. Nine slaps, each unlocked by rebirth: Slap Hand, Jelly Glove, Sticky Slapper (slows), Bubble Bat (traps), Thunder Paddle (chain lightning), Frost Mitten (freezes), Meteor Mallet (launch + shockwave), Galaxy Gauntlet and King's Scepter (everything). You only carry your best slap.
 - Steal alerts: someone walking into your base pings you (👀 INTRUDER). While a thief runs off with your slime, the sirens on your roof spin, the thief glows red through walls for you, a red trail points at them and a chip shows how far away they are.

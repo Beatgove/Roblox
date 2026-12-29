@@ -14,7 +14,6 @@ local ConveyorService = require(script.Parent.ConveyorService)
 local DispenserService = require(script.Parent.DispenserService)
 local Net = require(script.Parent.Net)
 local EventService = require(script.Parent.EventService)
-local StormService = require(script.Parent.StormService)
 local Rewards = require(script.Parent.Rewards)
 
 local MonetizationService = {}
@@ -44,14 +43,14 @@ local function grantProduct(player: Player, product): boolean
 	elseif product.kind == "Rain" then
 		ConveyorService.StartRain(Config.RainDurationSeconds, player.DisplayName)
 	elseif product.kind == "Event" then
-		local left = StormService.SecondsLeft()
-		if StormService.Active() and left > 0 then
-			-- Don't cut the Slime Storm short: the bought event starts right after it.
+		local left = EventService.ScheduledLeft()
+		if left > 0 then
+			-- Don't cut the Slime Storm or the New Year party short: the bought event starts right after it.
 			local name = player.DisplayName
 			task.delay(left + 3, function()
 				EventService.Run(product.event, nil, name)
 			end)
-			Net.Notify(player, "⛈️ Your event starts as soon as the Slime Storm ends (" .. Util.Duration(left) .. "). Thanks for the support!", "epic")
+			Net.Notify(player, "⏳ Your event starts as soon as this one ends (" .. Util.Duration(left) .. "). Thanks for the support!", "epic")
 		else
 			EventService.Run(product.event, nil, player.DisplayName)
 		end

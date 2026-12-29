@@ -82,6 +82,10 @@ local PROFILES = {
 		time = 16.5,
 		fall = { texture = SPARKLE, color = seq(Color3.new(1, 1, 1)), rate = 160, speed = 7, size = 0.3, light = 0.1 },
 	},
+	NewYear = {
+		clouds = { Cover = 0.3, Density = 0.3, Color = Color3.fromRGB(70, 70, 110) },
+		time = 20.5,
+	},
 	-- Holidays: how the sky looks all holiday long when no event is running.
 	Winter = {
 		clouds = { Cover = 0.7, Density = 0.55, Color = Color3.fromRGB(235, 242, 255) },
