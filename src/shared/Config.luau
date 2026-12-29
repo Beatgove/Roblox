@@ -128,7 +128,7 @@ Config.NewYear = {
 	warnMinutes = { 10, 5, 1 },
 	slime = "Fizzy",
 	slimeHours = 32, -- until Jan 1 is over in Los Angeles
-	midnightReward = { cashSeconds = 300, cashMin = 2500, freeRoll = true, rollLuck = 3 },
+	midnightReward = { cashSeconds = 120, cashMin = 2500, freeRoll = true, rollLuck = 3 },
 }
 
 -- The weekly Slime Storm: a big live event at fixed UTC times, so every server gets it at
@@ -753,7 +753,7 @@ Config.Slimes = {
 	{ id = "Glitch", name = "Glitchini Errorrino", rarity = "Secret", price = 3000000000, income = 11000000, color = Color3.fromRGB(0, 255, 120), size = 5.8, aura = Color3.fromRGB(0, 255, 120), extra = { "antenna", "spikes" } },
 
 	{ id = "Codey", name = "Codeyno Bippity", rarity = "Exclusive", price = 1500, income = 40, color = Color3.fromRGB(0, 230, 230), size = 3.2, extra = { "antenna", "bow" } },
-	{ id = "Fizzy", name = "Spumantino Fizzolini", rarity = "Exclusive", price = 6000, income = 120, color = Color3.fromRGB(255, 215, 130), size = 3.4, aura = Color3.fromRGB(255, 200, 90), extra = { "bow", "crown" } },
+	{ id = "Fizzy", name = "Spumantino Fizzolini", rarity = "Exclusive", price = 2000, income = 40, color = Color3.fromRGB(255, 215, 130), size = 3.4, aura = Color3.fromRGB(255, 200, 90), extra = { "bow", "crown" } },
 	{ id = "Sunny", name = "Solino Sunnissimo", rarity = "Exclusive", price = 20000, income = 400, color = Color3.fromRGB(255, 230, 80), size = 3.5, extra = { "halo", "ears" } },
 	{ id = "Starling", name = "Stellina Twinkolina", rarity = "Exclusive", price = 40000, income = 800, color = Color3.fromRGB(120, 170, 255), size = 3.7, extra = { "halo", "angelwings" } },
 	{ id = "PumpkinKing", name = "Re Zuccone Pumpkinissimo", rarity = "Exclusive", price = 50000, income = 900, color = Color3.fromRGB(255, 120, 0), size = 3.8, extra = { "crown", "leaf" } },

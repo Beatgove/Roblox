@@ -75,16 +75,25 @@ local function begin(start: number, seconds: number, city: string, year: number,
 	partyUntil = os.time() + seconds
 	EventService.Run("NewYear", seconds)
 	Net.FxAll("newYear", { city = city, year = year })
+	local onTime = os.time() - start <= 30 -- a server opened mid-party: the bonus is for being there
+	-- After the "HAPPY NEW YEAR" message, so the rewards don't cover it.
+	task.wait(6)
 	giveSlimes(slimeKey or tostring(year)) -- before the bonus roll can take the last free pen
-	if os.time() - start > 30 then
-		return -- this server opened mid-party: the midnight bonus is for being there
+	if not onTime then
+		return
 	end
 	local key = tostring(start)
 	for _, player in Players:GetPlayers() do
 		local data = DataService.Get(player)
 		if data and PlotService.GetPlot(player) and not data.newYear[key] then
 			data.newYear[key] = true
-			local ok, got = pcall(Rewards.Grant, player, N.midnightReward)
+			local reward = N.midnightReward
+			if PlotService.IsRookie(player) then
+				-- The cash alone would end their Rookie Shield, so new players just get the roll.
+				reward = table.clone(reward)
+				reward.cashSeconds, reward.cashMin = nil, nil
+			end
+			local ok, got = pcall(Rewards.Grant, player, reward)
 			if ok then
 				Net.Notify(player, "🎆 Midnight bonus: " .. got .. "!", "epic")
 			else
@@ -100,7 +109,7 @@ local function step(now: number)
 	workspace:SetAttribute("NextNewYear", start)
 	if now >= start then
 		if now >= partyUntil then
-			begin(start, start + LENGTH - now, city, year)
+			task.spawn(begin, start, start + LENGTH - now, city, year)
 		end
 	else
 		for _, m in N.warnMinutes do
@@ -120,7 +129,8 @@ local function step(now: number)
 		end
 	end
 	local thisYear = yearOf(now)
-	if now - jan1(thisYear) < N.slimeHours * 3600 and now % 5 == 0 then
+	local since = now - jan1(thisYear)
+	if since >= 10 and since < N.slimeHours * 3600 and now % 5 == 0 then
 		giveSlimes(tostring(thisYear))
 	end
 end

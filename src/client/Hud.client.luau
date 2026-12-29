@@ -1024,17 +1024,25 @@ end)
 
 -- ===== Side buttons =====
 local side = new("Frame", {
-	AnchorPoint = Vector2.new(0, 0.5),
-	Position = UDim2.new(0, 10, 0.5, 0),
+	Position = UDim2.fromOffset(10, 8),
 	Size = UDim2.fromOffset(208, 494),
 	BackgroundTransparency = 1,
 	Parent = gui,
 }, { new("UIGridLayout", { CellSize = UDim2.fromOffset(100, 56), CellPadding = UDim2.fromOffset(8, 8), SortOrder = Enum.SortOrder.LayoutOrder }) })
--- Shrink the side buttons on short screens so they never hit Roblox's top-left menu.
+-- Roblox's chat window opens in the top-left corner, right over these buttons, and swallows
+-- every click on them. So the buttons take the top-left and the chat goes to the bottom-left.
+task.spawn(function()
+	local chat = game:GetService("TextChatService"):WaitForChild("ChatWindowConfiguration", 20)
+	if chat and chat:IsA("ChatWindowConfiguration") then
+		chat.VerticalAlignment = Enum.VerticalAlignment.Bottom
+		chat.HeightScale = 0.6
+	end
+end)
+-- Shrink the side buttons on short screens so the full list stays clear of the chat.
 local sideScale = new("UIScale", { Parent = side })
 local function fitSide()
 	local h = workspace.CurrentCamera.ViewportSize.Y
-	sideScale.Scale = math.clamp((h - 150) / 494, 0.5, 0.75)
+	sideScale.Scale = math.clamp((h - 300) / 494, 0.5, 0.75)
 end
 workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(fitSide)
 fitSide()
